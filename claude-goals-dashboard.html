@@ -5,1022 +5,1230 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Claude Code · Business Goals Dashboard</title>
 <style>
-  :root {
-    --bg: #0d1117;
-    --surface: #161b22;
-    --surface2: #21262d;
-    --surface3: #30363d;
-    --border: #30363d;
-    --text: #e6edf3;
-    --text-muted: #7d8590;
-    --text-dim: #484f58;
-    --accent: #d2a679;
-    --accent2: #79c0ff;
-    --accent3: #7ee787;
-    --accent4: #f78166;
-    --accent5: #d2a679;
-    --level-global: #7ee787;
-    --level-org: #79c0ff;
-    --level-team: #d2a679;
-    --level-project: #bc8cff;
-    --level-local: #f78166;
-  }
+:root {
+  --bg: #0d1117; --surface: #161b22; --surface2: #21262d; --surface3: #30363d;
+  --border: #30363d; --text: #e6edf3; --muted: #7d8590; --dim: #484f58;
+  --green: #7ee787; --blue: #79c0ff; --orange: #d2a679; --purple: #bc8cff; --red: #f78166;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); height: 100vh; display: flex; flex-direction: column; overflow: hidden; font-size: 13px; }
 
-  * { box-sizing: border-box; margin: 0; padding: 0; }
+/* ── Topbar ── */
+.topbar { display: flex; align-items: center; gap: 10px; padding: 9px 16px; background: var(--surface); border-bottom: 1px solid var(--border); flex-shrink: 0; }
+.logo { font-weight: 600; display: flex; align-items: center; gap: 7px; }
+.logo svg { flex-shrink: 0; }
+.sep { color: var(--dim); }
+.topbar-title { color: var(--muted); }
+.topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
+.pill { font-size: 11px; padding: 2px 9px; border-radius: 20px; border: 1px solid var(--border); color: var(--muted); }
+.pill.green { border-color: var(--green); color: var(--green); }
 
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
-    background: var(--bg);
-    color: var(--text);
-    height: 100vh;
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
+/* ── Buttons ── */
+.btn { font-size: 12px; padding: 5px 11px; border-radius: 6px; border: 1px solid var(--border); background: var(--surface2); color: var(--text); cursor: pointer; transition: background .12s; white-space: nowrap; }
+.btn:hover { background: var(--surface3); }
+.btn-primary { background: #238636; border-color: #2ea043; color: #fff; }
+.btn-primary:hover { background: #2ea043; }
+.btn-danger { background: rgba(247,129,102,.15); border-color: var(--red); color: var(--red); }
+.btn-danger:hover { background: rgba(247,129,102,.25); }
+.btn-sm { font-size: 11px; padding: 3px 8px; }
+.btn-icon { padding: 4px 7px; font-size: 14px; }
 
-  /* ── Top bar ── */
-  .topbar {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 10px 20px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    flex-shrink: 0;
-  }
-  .topbar-logo {
-    font-size: 14px;
-    font-weight: 600;
-    color: var(--text);
-    display: flex;
-    align-items: center;
-    gap: 8px;
-  }
-  .topbar-logo svg { opacity: 0.9; }
-  .topbar-sep { color: var(--border); margin: 0 2px; }
-  .topbar-title { color: var(--text-muted); font-size: 14px; }
-  .topbar-right { margin-left: auto; display: flex; align-items: center; gap: 8px; }
-  .badge {
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-  }
-  .badge.active { border-color: var(--level-global); color: var(--level-global); }
+/* ── Layout ── */
+.layout { display: grid; grid-template-columns: 220px 1fr 340px; flex: 1; overflow: hidden; }
 
-  /* ── Layout ── */
-  .layout {
-    display: grid;
-    grid-template-columns: 240px 1fr 360px;
-    flex: 1;
-    overflow: hidden;
-  }
+/* ── Sidebar ── */
+.sidebar { background: var(--surface); border-right: 1px solid var(--border); overflow-y: auto; display: flex; flex-direction: column; }
+.sidebar-top { padding: 10px 10px 6px; }
+.sidebar-search { width: 100%; padding: 5px 9px; background: var(--surface2); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 12px; outline: none; }
+.sidebar-search::placeholder { color: var(--dim); }
+.sec-label { padding: 10px 12px 4px; font-size: 10px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--dim); }
+.tree-item { display: flex; align-items: center; gap: 7px; padding: 5px 12px; cursor: pointer; border-left: 3px solid transparent; color: var(--muted); transition: background .1s; }
+.tree-item:hover { background: var(--surface2); color: var(--text); }
+.tree-item.active { background: var(--surface2); color: var(--text); border-left-color: var(--blue); }
+.tree-item.sub { padding-left: 26px; }
+.tree-item.sub2 { padding-left: 40px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; }
+.dot-g { background: var(--green); } .dot-b { background: var(--blue); }
+.dot-o { background: var(--orange); } .dot-p { background: var(--purple); }
+.dot-r { background: var(--red); } .dot-x { background: var(--dim); }
+.count { margin-left: auto; font-size: 10px; background: var(--surface3); padding: 1px 6px; border-radius: 10px; color: var(--dim); }
+.tree-actions { margin-left: auto; display: none; gap: 3px; }
+.tree-item:hover .tree-actions { display: flex; }
+.tree-item:hover .count { display: none; }
 
-  /* ── Sidebar ── */
-  .sidebar {
-    background: var(--surface);
-    border-right: 1px solid var(--border);
-    overflow-y: auto;
-    padding: 12px 0;
-  }
-  .sidebar-section {
-    padding: 6px 16px 4px;
-    font-size: 11px;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    color: var(--text-dim);
-  }
-  .tree-item {
-    display: flex;
-    align-items: center;
-    gap: 7px;
-    padding: 5px 16px;
-    font-size: 13px;
-    cursor: pointer;
-    border-left: 3px solid transparent;
-    color: var(--text-muted);
-    user-select: none;
-    transition: background 0.1s;
-  }
-  .tree-item:hover { background: var(--surface2); color: var(--text); }
-  .tree-item.active {
-    background: var(--surface2);
-    color: var(--text);
-    border-left-color: var(--accent2);
-  }
-  .tree-item.indent { padding-left: 32px; }
-  .tree-item.indent2 { padding-left: 48px; }
-  .dot {
-    width: 8px; height: 8px;
-    border-radius: 50%;
-    flex-shrink: 0;
-  }
-  .dot-global { background: var(--level-global); }
-  .dot-org    { background: var(--level-org); }
-  .dot-team   { background: var(--level-team); }
-  .dot-project { background: var(--level-project); }
-  .dot-local  { background: var(--level-local); }
-  .dot-gray   { background: var(--text-dim); }
+/* ── Main ── */
+.main { display: flex; flex-direction: column; overflow: hidden; }
+.main-header { padding: 13px 18px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
+.main-header-info h2 { font-size: 14px; font-weight: 600; margin-bottom: 2px; }
+.main-header-info p { font-size: 11px; color: var(--muted); }
+.main-header-actions { margin-left: auto; display: flex; gap: 7px; }
+.tabs { display: flex; border-bottom: 1px solid var(--border); padding: 0 18px; flex-shrink: 0; }
+.tab { padding: 8px 12px; cursor: pointer; color: var(--muted); border-bottom: 2px solid transparent; margin-bottom: -1px; transition: color .1s; font-size: 12px; }
+.tab:hover { color: var(--text); }
+.tab.active { color: var(--text); border-bottom-color: var(--orange); }
+.panel { flex: 1; overflow-y: auto; padding: 16px 18px; }
 
-  .tree-count {
-    margin-left: auto;
-    font-size: 11px;
-    background: var(--surface3);
-    padding: 1px 6px;
-    border-radius: 10px;
-    color: var(--text-dim);
-  }
+/* ── Rule blocks ── */
+.info-box { background: var(--surface); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; margin-bottom: 16px; font-size: 12px; color: var(--muted); line-height: 1.6; }
+.info-box strong { color: var(--text); }
+.legend { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 16px; }
+.leg { display: flex; align-items: center; gap: 5px; font-size: 11px; color: var(--muted); }
+.rule-block { border: 1px solid var(--border); border-radius: 8px; margin-bottom: 10px; overflow: hidden; }
+.rule-block-head { display: flex; align-items: center; gap: 8px; padding: 8px 12px; background: var(--surface); cursor: pointer; user-select: none; }
+.rule-block-head:hover { background: var(--surface2); }
+.rb-title { font-size: 12px; font-weight: 600; }
+.rb-src { font-size: 10px; font-family: monospace; color: var(--muted); margin-left: auto; }
+.rb-actions { display: flex; gap: 5px; margin-left: 8px; }
+.rb-chevron { color: var(--dim); font-size: 11px; margin-left: 4px; }
+.rule-body { background: var(--bg); }
+.rule-row { display: flex; align-items: flex-start; gap: 8px; padding: 7px 12px; border-bottom: 1px solid var(--surface); transition: background .1s; }
+.rule-row:last-child { border-bottom: none; }
+.rule-row:hover { background: var(--surface2); }
+.rule-row:hover .row-actions { display: flex; }
+.rule-bar { width: 3px; border-radius: 2px; align-self: stretch; min-height: 16px; flex-shrink: 0; }
+.rule-content { flex: 1; }
+.rule-key { font-size: 10px; color: var(--muted); margin-bottom: 2px; }
+.rule-val { line-height: 1.5; font-size: 12px; }
+.row-actions { display: none; gap: 4px; margin-left: auto; flex-shrink: 0; }
+.add-rule-row { display: flex; align-items: center; gap: 6px; padding: 6px 12px; color: var(--dim); cursor: pointer; font-size: 11px; border-top: 1px solid var(--surface); transition: background .1s; }
+.add-rule-row:hover { background: var(--surface2); color: var(--muted); }
 
-  /* ── Main panel ── */
-  .main {
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-    background: var(--bg);
-  }
+/* ── Code ── */
+.code { background: var(--bg); border: 1px solid var(--border); border-radius: 6px; padding: 12px; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.65; color: var(--muted); white-space: pre; overflow-x: auto; margin-bottom: 12px; }
+.ck { color: var(--blue); } .cv { color: #a5d6ff; } .cs { color: #a8cc88; } .cc { color: var(--dim); } .ch { color: var(--orange); font-weight: 600; } .cn { color: var(--text); }
 
-  .main-header {
-    padding: 16px 20px 12px;
-    border-bottom: 1px solid var(--border);
-    display: flex;
-    align-items: flex-start;
-    gap: 12px;
-    flex-shrink: 0;
-  }
-  .main-header-text h2 {
-    font-size: 15px;
-    font-weight: 600;
-    margin-bottom: 2px;
-  }
-  .main-header-text p { font-size: 12px; color: var(--text-muted); }
-  .main-header-actions { margin-left: auto; display: flex; gap: 8px; }
+/* ── Toggle switch ── */
+.toggle { position: relative; display: inline-block; width: 32px; height: 18px; flex-shrink: 0; }
+.toggle input { opacity: 0; width: 0; height: 0; }
+.toggle-slider { position: absolute; inset: 0; background: var(--surface3); border-radius: 18px; cursor: pointer; transition: .2s; }
+.toggle-slider:before { content: ""; position: absolute; width: 12px; height: 12px; left: 3px; bottom: 3px; background: var(--muted); border-radius: 50%; transition: .2s; }
+.toggle input:checked + .toggle-slider { background: var(--green); }
+.toggle input:checked + .toggle-slider:before { transform: translateX(14px); background: #fff; }
+.hook-row { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--surface2); }
+.hook-row:last-child { border-bottom: none; }
+.hook-info { flex: 1; }
+.hook-name { font-weight: 600; font-size: 12px; margin-bottom: 2px; }
+.hook-desc { font-size: 11px; color: var(--muted); }
+.hook-event { font-size: 10px; padding: 2px 7px; border-radius: 4px; background: var(--surface2); border: 1px solid var(--border); color: var(--muted); margin-right: 4px; font-family: monospace; }
 
-  .btn {
-    font-size: 12px;
-    padding: 5px 12px;
-    border-radius: 6px;
-    border: 1px solid var(--border);
-    background: var(--surface2);
-    color: var(--text);
-    cursor: pointer;
-    transition: background 0.1s;
-  }
-  .btn:hover { background: var(--surface3); }
-  .btn-primary {
-    background: #238636;
-    border-color: #2ea043;
-    color: #fff;
-  }
-  .btn-primary:hover { background: #2ea043; }
+/* ── Session tab ── */
+.terminal { background: #010409; border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 14px; }
+.terminal-bar { padding: 8px 12px; background: var(--surface); border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 6px; font-size: 11px; color: var(--muted); }
+.term-dot { width: 10px; height: 10px; border-radius: 50%; }
+.terminal-body { padding: 14px; font-family: ui-monospace, monospace; font-size: 12px; line-height: 1.7; min-height: 180px; color: #cdd9e5; }
+.t-prompt { color: var(--green); } .t-cmd { color: var(--text); } .t-path { color: var(--blue); }
+.t-comment { color: var(--dim); } .t-success { color: var(--green); } .t-loading { color: var(--orange); }
+.blink { animation: blink 1s step-end infinite; }
+@keyframes blink { 50% { opacity: 0; } }
 
-  /* ── Tabs ── */
-  .tabs {
-    display: flex;
-    gap: 0;
-    border-bottom: 1px solid var(--border);
-    padding: 0 20px;
-    flex-shrink: 0;
-  }
-  .tab {
-    font-size: 13px;
-    padding: 10px 14px;
-    cursor: pointer;
-    color: var(--text-muted);
-    border-bottom: 2px solid transparent;
-    margin-bottom: -1px;
-    transition: color 0.1s;
-  }
-  .tab:hover { color: var(--text); }
-  .tab.active { color: var(--text); border-bottom-color: var(--accent); }
+/* ── Right panel ── */
+.right { border-left: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; overflow: hidden; }
+.right-header { padding: 13px 14px 10px; border-bottom: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; flex-shrink: 0; }
+.right-header h3 { font-size: 13px; font-weight: 600; }
+.right-header span { font-size: 11px; color: var(--muted); }
+.right-body { flex: 1; overflow-y: auto; padding: 12px; }
+.stat-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 14px; }
+.stat-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 11px; }
+.stat-num { font-size: 22px; font-weight: 700; line-height: 1; margin-bottom: 3px; }
+.stat-label { font-size: 11px; color: var(--muted); }
+.sec { font-size: 10px; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--dim); margin-bottom: 8px; }
+.session-card { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 9px 11px; margin-bottom: 7px; cursor: pointer; transition: border-color .15s; }
+.session-card:hover { border-color: var(--surface3); }
+.session-card.active-biz { border-color: var(--blue); }
+.sc-top { display: flex; align-items: center; gap: 7px; margin-bottom: 3px; }
+.sc-name { font-size: 12px; font-weight: 500; flex: 1; }
+.sc-status { font-size: 10px; padding: 2px 7px; border-radius: 20px; }
+.sc-status.run { background: rgba(126,231,135,.12); color: var(--green); border: 1px solid var(--green); }
+.sc-status.idle { background: var(--surface3); color: var(--dim); border: 1px solid var(--border); }
+.sc-status.paused { background: rgba(210,166,121,.12); color: var(--orange); border: 1px solid var(--orange); }
+.sc-meta { font-size: 11px; color: var(--muted); }
+.sc-actions { display: flex; gap: 5px; margin-top: 7px; }
+.divider { border: none; border-top: 1px solid var(--border); margin: 12px 0; }
+.goal-item { margin-bottom: 12px; cursor: pointer; }
+.goal-item:hover .progress-bar { opacity: .85; }
+.goal-top { display: flex; justify-content: space-between; margin-bottom: 5px; font-size: 12px; }
+.goal-name { font-weight: 500; }
+.goal-pct { color: var(--muted); }
+.progress-bar { height: 5px; background: var(--surface3); border-radius: 3px; overflow: hidden; }
+.progress-fill { height: 100%; border-radius: 3px; transition: width .4s; }
+.inherit-row { display: flex; align-items: center; gap: 7px; font-size: 11px; padding: 3px 0; }
+.inherit-arrow { color: var(--dim); padding-left: 10px; font-size: 10px; }
 
-  /* ── Merged view ── */
-  .merged-view {
-    flex: 1;
-    overflow-y: auto;
-    padding: 20px;
-  }
+/* ── Modals ── */
+.overlay { position: fixed; inset: 0; background: rgba(0,0,0,.65); z-index: 100; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity .2s; }
+.overlay.show { opacity: 1; pointer-events: all; }
+.modal { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; width: 520px; max-width: 95vw; max-height: 85vh; display: flex; flex-direction: column; transform: scale(.95); transition: transform .2s; }
+.overlay.show .modal { transform: scale(1); }
+.modal-header { padding: 16px 20px 12px; border-bottom: 1px solid var(--border); display: flex; align-items: center; gap: 10px; }
+.modal-header h3 { font-size: 15px; font-weight: 600; flex: 1; }
+.modal-close { background: none; border: none; color: var(--muted); font-size: 18px; cursor: pointer; padding: 2px 6px; border-radius: 4px; }
+.modal-close:hover { background: var(--surface2); color: var(--text); }
+.modal-body { padding: 18px 20px; overflow-y: auto; flex: 1; }
+.modal-footer { padding: 12px 20px; border-top: 1px solid var(--border); display: flex; gap: 8px; justify-content: flex-end; }
+.field { margin-bottom: 14px; }
+.field label { display: block; font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 5px; }
+.field input, .field textarea, .field select { width: 100%; padding: 7px 10px; background: var(--bg); border: 1px solid var(--border); border-radius: 6px; color: var(--text); font-size: 13px; outline: none; font-family: inherit; }
+.field input:focus, .field textarea:focus, .field select:focus { border-color: var(--blue); }
+.field textarea { resize: vertical; min-height: 70px; line-height: 1.5; }
+.field-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.color-options { display: flex; gap: 8px; flex-wrap: wrap; }
+.color-opt { width: 24px; height: 24px; border-radius: 50%; cursor: pointer; border: 2px solid transparent; transition: border-color .15s; }
+.color-opt.sel { border-color: var(--text); }
+.step-pills { display: flex; gap: 6px; margin-bottom: 18px; }
+.step-pill { font-size: 11px; padding: 3px 10px; border-radius: 20px; border: 1px solid var(--border); color: var(--dim); }
+.step-pill.active { border-color: var(--blue); color: var(--blue); background: rgba(121,192,255,.08); }
+.step-pill.done { border-color: var(--green); color: var(--green); background: rgba(126,231,135,.08); }
+.rule-edit-row { display: flex; gap: 8px; margin-bottom: 8px; }
+.rule-edit-row input { flex: 1; padding: 5px 8px; background: var(--bg); border: 1px solid var(--border); border-radius: 5px; color: var(--text); font-size: 12px; outline: none; }
+.rule-edit-row input:focus { border-color: var(--blue); }
 
-  .merged-intro {
-    background: var(--surface);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 14px 16px;
-    margin-bottom: 20px;
-    font-size: 13px;
-    color: var(--text-muted);
-    line-height: 1.6;
-  }
-  .merged-intro strong { color: var(--text); }
+/* ── Toast ── */
+.toast-container { position: fixed; bottom: 20px; right: 20px; z-index: 200; display: flex; flex-direction: column; gap: 8px; }
+.toast { background: var(--surface2); border: 1px solid var(--border); border-radius: 8px; padding: 10px 14px; font-size: 12px; display: flex; align-items: center; gap: 8px; animation: slideIn .2s ease; max-width: 280px; }
+.toast.success { border-color: var(--green); }
+.toast.info { border-color: var(--blue); }
+@keyframes slideIn { from { transform: translateX(20px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes fadeOut { to { opacity: 0; transform: translateX(20px); } }
 
-  /* ── Layer legend ── */
-  .legend {
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-    margin-bottom: 20px;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 12px;
-    color: var(--text-muted);
-  }
-
-  /* ── Rule blocks ── */
-  .rule-block {
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    margin-bottom: 12px;
-    overflow: hidden;
-  }
-  .rule-block-header {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    padding: 8px 14px;
-    background: var(--surface);
-    border-bottom: 1px solid var(--border);
-    font-size: 12px;
-    cursor: pointer;
-    user-select: none;
-  }
-  .rule-block-header:hover { background: var(--surface2); }
-  .rule-source {
-    font-size: 11px;
-    font-family: ui-monospace, SFMono-Regular, monospace;
-    color: var(--text-muted);
-    margin-left: auto;
-  }
-  .rule-block-body {
-    padding: 12px 14px;
-    background: var(--bg);
-  }
-  .rule-line {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 5px 0;
-    font-size: 13px;
-    border-bottom: 1px solid var(--surface);
-  }
-  .rule-line:last-child { border-bottom: none; }
-  .rule-line-bar {
-    width: 3px;
-    border-radius: 2px;
-    flex-shrink: 0;
-    align-self: stretch;
-    min-height: 18px;
-  }
-  .rule-line-content { flex: 1; line-height: 1.5; }
-  .rule-line-content .key { color: var(--text-muted); font-size: 12px; }
-
-  .conflict-badge {
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(247, 129, 102, 0.15);
-    border: 1px solid var(--accent4);
-    color: var(--accent4);
-    flex-shrink: 0;
-  }
-  .override-badge {
-    font-size: 10px;
-    padding: 1px 6px;
-    border-radius: 4px;
-    background: rgba(210, 166, 121, 0.15);
-    border: 1px solid var(--accent5);
-    color: var(--accent5);
-    flex-shrink: 0;
-  }
-
-  /* ── Right panel ── */
-  .right-panel {
-    border-left: 1px solid var(--border);
-    background: var(--surface);
-    display: flex;
-    flex-direction: column;
-    overflow: hidden;
-  }
-  .right-header {
-    padding: 14px 16px 10px;
-    border-bottom: 1px solid var(--border);
-    font-size: 13px;
-    font-weight: 600;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-shrink: 0;
-  }
-  .right-header-sub { font-size: 11px; color: var(--text-muted); font-weight: normal; }
-
-  .right-body { flex: 1; overflow-y: auto; padding: 12px; }
-
-  /* ── Stat cards ── */
-  .stat-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 8px;
-    margin-bottom: 16px;
-  }
-  .stat-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-  }
-  .stat-card .num {
-    font-size: 22px;
-    font-weight: 700;
-    line-height: 1;
-    margin-bottom: 3px;
-  }
-  .stat-card .label { font-size: 11px; color: var(--text-muted); }
-
-  /* ── Session list ── */
-  .section-label {
-    font-size: 11px;
-    font-weight: 600;
-    text-transform: uppercase;
-    letter-spacing: 0.06em;
-    color: var(--text-dim);
-    margin-bottom: 8px;
-  }
-  .session-card {
-    background: var(--surface2);
-    border: 1px solid var(--border);
-    border-radius: 8px;
-    padding: 10px 12px;
-    margin-bottom: 8px;
-    cursor: pointer;
-  }
-  .session-card:hover { border-color: var(--surface3); background: var(--surface3); }
-  .session-card-top {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    margin-bottom: 4px;
-  }
-  .session-name { font-size: 13px; font-weight: 500; }
-  .session-status {
-    margin-left: auto;
-    font-size: 10px;
-    padding: 2px 7px;
-    border-radius: 20px;
-  }
-  .session-status.running {
-    background: rgba(126, 231, 135, 0.15);
-    color: var(--level-global);
-    border: 1px solid var(--level-global);
-  }
-  .session-status.idle {
-    background: var(--surface3);
-    color: var(--text-dim);
-    border: 1px solid var(--border);
-  }
-  .session-meta { font-size: 11px; color: var(--text-muted); }
-
-  /* ── Goal progress ── */
-  .goal-item {
-    margin-bottom: 14px;
-  }
-  .goal-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin-bottom: 5px;
-    font-size: 12px;
-  }
-  .goal-name { font-weight: 500; }
-  .goal-pct { color: var(--text-muted); }
-  .progress-bar {
-    height: 5px;
-    background: var(--surface3);
-    border-radius: 3px;
-    overflow: hidden;
-  }
-  .progress-fill {
-    height: 100%;
-    border-radius: 3px;
-    transition: width 0.3s;
-  }
-
-  /* ── Code snippet ── */
-  .code-block {
-    background: var(--bg);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 12px;
-    font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-    font-size: 12px;
-    line-height: 1.6;
-    color: var(--text-muted);
-    white-space: pre;
-    overflow-x: auto;
-    margin-bottom: 12px;
-  }
-  .code-block .c-key   { color: #79c0ff; }
-  .code-block .c-val   { color: #a5d6ff; }
-  .code-block .c-str   { color: #a8cc88; }
-  .code-block .c-cmt   { color: #484f58; }
-  .code-block .c-head  { color: var(--accent); font-weight: 600; }
-  .code-block .c-rule  { color: var(--text); }
-
-  /* ── Divider ── */
-  .divider { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
-
-  /* ── Pill tags ── */
-  .tag {
-    display: inline-block;
-    font-size: 11px;
-    padding: 2px 8px;
-    border-radius: 20px;
-    border: 1px solid var(--border);
-    color: var(--text-muted);
-    margin: 2px;
-  }
-
-  /* scrollbar */
-  ::-webkit-scrollbar { width: 6px; height: 6px; }
-  ::-webkit-scrollbar-track { background: transparent; }
-  ::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
+::-webkit-scrollbar { width: 5px; height: 5px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--surface3); border-radius: 3px; }
 </style>
 </head>
 <body>
 
-<!-- Top bar -->
+<!-- Topbar -->
 <div class="topbar">
-  <div class="topbar-logo">
-    <svg width="18" height="18" viewBox="0 0 24 24" fill="none">
+  <div class="logo">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none">
       <rect x="3" y="3" width="8" height="8" rx="2" fill="#d2a679"/>
-      <rect x="13" y="3" width="8" height="8" rx="2" fill="#79c0ff" opacity="0.7"/>
-      <rect x="3" y="13" width="8" height="8" rx="2" fill="#7ee787" opacity="0.7"/>
-      <rect x="13" y="13" width="8" height="8" rx="2" fill="#bc8cff" opacity="0.5"/>
+      <rect x="13" y="3" width="8" height="8" rx="2" fill="#79c0ff" opacity=".8"/>
+      <rect x="3" y="13" width="8" height="8" rx="2" fill="#7ee787" opacity=".8"/>
+      <rect x="13" y="13" width="8" height="8" rx="2" fill="#bc8cff" opacity=".6"/>
     </svg>
     Claude Code Goals
   </div>
-  <span class="topbar-sep">/</span>
-  <span class="topbar-title">Multi-Business Federation Dashboard</span>
+  <span class="sep">/</span>
+  <span class="topbar-title">Multi-Business Dashboard</span>
   <div class="topbar-right">
-    <span class="badge active">● 3 sessions running</span>
-    <span class="badge">4 businesses</span>
-    <button class="btn btn-primary" style="font-size:12px">+ New Business</button>
+    <span class="pill green" id="running-pill">● 3 running</span>
+    <span class="pill" id="biz-pill">4 businesses</span>
+    <button class="btn btn-primary btn-sm" onclick="openModal('newBiz')">+ New Business</button>
   </div>
 </div>
 
 <div class="layout">
-
-  <!-- Sidebar -->
-  <div class="sidebar">
-    <div class="sidebar-section" style="margin-top:4px">Global</div>
-    <div class="tree-item" onclick="selectView('global')" id="nav-global">
-      <span class="dot dot-global"></span> ~/.claude/CLAUDE.md
-      <span class="tree-count">5</span>
-    </div>
-
-    <div class="sidebar-section" style="margin-top:10px">Businesses</div>
-
-    <!-- Acme Corp -->
-    <div class="tree-item" onclick="selectView('acme')" id="nav-acme">
-      <span class="dot dot-org"></span> Acme Corp
-      <span class="tree-count">8</span>
-    </div>
-    <div class="tree-item indent" onclick="selectView('acme-web')" id="nav-acme-web">
-      <span class="dot dot-project"></span> acme/webapp
-    </div>
-    <div class="tree-item indent" onclick="selectView('acme-api')" id="nav-acme-api">
-      <span class="dot dot-project"></span> acme/api-service
-    </div>
-
-    <!-- Widget Co -->
-    <div class="tree-item" onclick="selectView('widget')" id="nav-widget">
-      <span class="dot dot-org"></span> Widget Co
-      <span class="tree-count">6</span>
-    </div>
-    <div class="tree-item indent" onclick="selectView('widget-mobile')" id="nav-widget-mobile">
-      <span class="dot dot-project"></span> widget/mobile-app
-    </div>
-    <div class="tree-item indent active" onclick="selectView('widget-platform')" id="nav-widget-platform">
-      <span class="dot dot-project"></span> widget/platform
-    </div>
-
-    <!-- Globex Industries -->
-    <div class="tree-item" onclick="selectView('globex')" id="nav-globex">
-      <span class="dot dot-org"></span> Globex Industries
-      <span class="tree-count">11</span>
-    </div>
-    <div class="tree-item indent" onclick="selectView('globex-data')" id="nav-globex-data">
-      <span class="dot dot-project"></span> globex/data-pipeline
-    </div>
-
-    <!-- Startup Inc -->
-    <div class="tree-item" onclick="selectView('startup')" id="nav-startup">
-      <span class="dot dot-org"></span> Startup Inc
-      <span class="tree-count">3</span>
-    </div>
-    <div class="tree-item indent" onclick="selectView('startup-mvp')" id="nav-startup-mvp">
-      <span class="dot dot-project"></span> startup/mvp
-    </div>
-
-    <div class="sidebar-section" style="margin-top:10px">Active Sessions</div>
-    <div class="tree-item" onclick="selectView('sessions')">
-      <span class="dot dot-gray"></span> Session Monitor
-    </div>
+<!-- Sidebar -->
+<div class="sidebar">
+  <div class="sidebar-top">
+    <input class="sidebar-search" placeholder="Filter..." oninput="filterSidebar(this.value)" />
   </div>
-
-  <!-- Main panel -->
-  <div class="main">
-    <div class="main-header">
-      <div>
-        <div class="main-header-text">
-          <h2 id="main-title">widget/platform — Effective CLAUDE.md</h2>
-          <p id="main-sub">Merged rule set from 4 inheritance levels · 18 active rules · 1 override</p>
-        </div>
-      </div>
-      <div class="main-header-actions">
-        <button class="btn">Edit Rules</button>
-        <button class="btn">Export</button>
-      </div>
-    </div>
-
-    <div class="tabs">
-      <div class="tab active" onclick="switchTab(this,'merged')">Merged View</div>
-      <div class="tab" onclick="switchTab(this,'source')">Source Files</div>
-      <div class="tab" onclick="switchTab(this,'hooks')">Hooks & Enforcement</div>
-    </div>
-
-    <div class="merged-view" id="panel-merged">
-      <div class="merged-intro">
-        <strong>How federation works:</strong> Claude Code walks the directory tree upward at session start, loading every CLAUDE.md it finds. Rules from closer files win on conflict. This view shows the <strong>effective merged rule set</strong> that Widget Co's <code>platform</code> repo sees — color-coded by which level contributed each rule.
-      </div>
-
-      <div class="legend">
-        <div class="legend-item"><span class="dot dot-global"></span> User global (~/.claude/)</div>
-        <div class="legend-item"><span class="dot dot-org"></span> Org-level (Widget Co)</div>
-        <div class="legend-item"><span class="dot dot-team"></span> Team-level (Platform team)</div>
-        <div class="legend-item"><span class="dot dot-project"></span> Project-level (./CLAUDE.md)</div>
-        <div class="legend-item"><span class="dot dot-local"></span> Local override (.local)</div>
-      </div>
-
-      <!-- Block: Identity & Goals -->
-      <div class="rule-block">
-        <div class="rule-block-header" onclick="toggleBlock(this)">
-          <span class="dot dot-org"></span>
-          <strong style="font-size:13px">Business Identity & Goals</strong>
-          <span class="rule-source">~/clients/widget-co/CLAUDE.md</span>
-          <span style="margin-left:8px;color:var(--text-dim);font-size:12px">▾</span>
-        </div>
-        <div class="rule-block-body">
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-org)"></div>
-            <div class="rule-line-content">
-              <div class="key">Primary goal</div>
-              Grow B2B SaaS platform MRR by 40% in FY2026. Every feature decision should serve retention and expansion revenue.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-org)"></div>
-            <div class="rule-line-content">
-              <div class="key">Audience</div>
-              Enterprise procurement teams. Assume buyers are non-technical. UI must be accessible (WCAG 2.1 AA minimum).
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-org)"></div>
-            <div class="rule-line-content">
-              <div class="key">Settled decisions</div>
-              Multi-tenant PostgreSQL (row-level security). Do not re-suggest separate databases per tenant.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Block: Stack & Conventions -->
-      <div class="rule-block">
-        <div class="rule-block-header" onclick="toggleBlock(this)">
-          <span class="dot dot-team"></span>
-          <strong style="font-size:13px">Stack & Conventions</strong>
-          <span class="rule-source">~/clients/widget-co/platform-team/CLAUDE.md</span>
-          <span style="margin-left:8px;color:var(--text-dim);font-size:12px">▾</span>
-        </div>
-        <div class="rule-block-body">
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-team)"></div>
-            <div class="rule-line-content">
-              <div class="key">Backend</div>
-              Node.js 22 + Fastify + Drizzle ORM. No Prisma — already migrated away.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-team)"></div>
-            <div class="rule-line-content">
-              <div class="key">Frontend</div>
-              React 19 + TailwindCSS v4. Storybook for all new components.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-team)"></div>
-            <div class="rule-line-content">
-              <div class="key">Testing</div>
-              Vitest + Playwright. 80% coverage gate enforced in CI. Never skip tests for "speed".
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-project)"></div>
-            <div class="rule-line-content">
-              <div class="key">Auth</div>
-              JWT via custom <code>AuthService</code>. Never use raw <code>req.user</code> — always call <code>getVerifiedUser(req)</code>.
-            </div>
-            <span class="override-badge">project override</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Block: Current Sprint -->
-      <div class="rule-block">
-        <div class="rule-block-header" onclick="toggleBlock(this)">
-          <span class="dot dot-project"></span>
-          <strong style="font-size:13px">Current Sprint Status</strong>
-          <span class="rule-source">./CLAUDE.md</span>
-          <span style="margin-left:8px;color:var(--text-dim);font-size:12px">▾</span>
-        </div>
-        <div class="rule-block-body">
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-project)"></div>
-            <div class="rule-line-content">
-              <div class="key">Sprint 23 goal</div>
-              Ship SSO integration (SAML 2.0). Blocker: <code>saml-service.ts</code> needs IdP metadata parsing. In progress.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-project)"></div>
-            <div class="rule-line-content">
-              <div class="key">Do not touch</div>
-              <code>src/billing/</code> — mid-migration to Stripe v4 by @marcos. Will cause merge conflicts.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-project)"></div>
-            <div class="rule-line-content">
-              <div class="key">Known issue</div>
-              Rate limiter uses in-memory store in dev. Redis is only connected in staging+.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Block: Global prefs -->
-      <div class="rule-block">
-        <div class="rule-block-header" onclick="toggleBlock(this)">
-          <span class="dot dot-global"></span>
-          <strong style="font-size:13px">Developer Preferences</strong>
-          <span class="rule-source">~/.claude/CLAUDE.md</span>
-          <span style="margin-left:8px;color:var(--text-dim);font-size:12px">▾</span>
-        </div>
-        <div class="rule-block-body">
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-global)"></div>
-            <div class="rule-line-content">
-              <div class="key">Code style</div>
-              Prefer explicit types over inferred. No <code>any</code>. Short functions — if a function exceeds 40 lines, ask before proceeding.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-global)"></div>
-            <div class="rule-line-content">
-              <div class="key">Git</div>
-              Conventional commits. Branch naming: <code>feat/</code>, <code>fix/</code>, <code>chore/</code>. Never force-push main.
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-global)"></div>
-            <div class="rule-line-content">
-              <div class="key">Communication</div>
-              When blocked, surface the exact error + 2 options. Don't spin.
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Block: Hooks -->
-      <div class="rule-block">
-        <div class="rule-block-header" onclick="toggleBlock(this)">
-          <span class="dot dot-local"></span>
-          <strong style="font-size:13px">Enforcement Hooks</strong>
-          <span class="rule-source">.claude/settings.json</span>
-          <span style="margin-left:8px;color:var(--text-dim);font-size:12px">▾</span>
-        </div>
-        <div class="rule-block-body">
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-local)"></div>
-            <div class="rule-line-content">
-              <div class="key">PreToolUse · Bash</div>
-              Blocks <code>git push * main</code> — must go through PR flow
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-local)"></div>
-            <div class="rule-line-content">
-              <div class="key">PostToolUse · Write|Edit</div>
-              Fires compliance scan against Widget Co's IP policy endpoint
-            </div>
-          </div>
-          <div class="rule-line">
-            <div class="rule-line-bar" style="background:var(--level-local)"></div>
-            <div class="rule-line-content">
-              <div class="key">Stop</div>
-              Gates session end on test suite passing (vitest --run)
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Source files tab -->
-    <div class="merged-view" id="panel-source" style="display:none">
-      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Four files are loaded in priority order. Rules from files listed lower override those above.</p>
-
-      <div style="font-size:12px;margin-bottom:8px;color:var(--text-dim)">1 — lowest priority</div>
-      <div class="code-block"><span class="c-cmt"># ~/.claude/CLAUDE.md  (user global)</span>
-
-<span class="c-head">## Code Style</span>
-<span class="c-rule">- Prefer explicit types. No `any`.</span>
-<span class="c-rule">- Functions > 40 lines: ask before continuing.</span>
-
-<span class="c-head">## Git</span>
-<span class="c-rule">- Conventional commits (feat/fix/chore)</span>
-<span class="c-rule">- Never force-push main</span></div>
-
-      <div style="font-size:12px;margin-bottom:8px;color:var(--text-dim)">2</div>
-      <div class="code-block"><span class="c-cmt"># ~/clients/widget-co/CLAUDE.md  (org level)</span>
-
-<span class="c-head">## Business Goals</span>
-<span class="c-rule">Grow B2B SaaS MRR 40% FY2026.</span>
-<span class="c-rule">Every feature decision serves retention and expansion.</span>
-
-<span class="c-head">## Audience</span>
-<span class="c-rule">Enterprise procurement. Non-technical buyers.</span>
-<span class="c-rule">WCAG 2.1 AA required on all UI.</span>
-
-<span class="c-head">## Architecture</span>
-<span class="c-rule">Multi-tenant PostgreSQL (RLS). Do NOT suggest</span>
-<span class="c-rule">separate databases per tenant — already decided.</span></div>
-
-      <div style="font-size:12px;margin-bottom:8px;color:var(--text-dim)">3</div>
-      <div class="code-block"><span class="c-cmt"># ~/clients/widget-co/platform-team/CLAUDE.md  (team)</span>
-
-<span class="c-head">## Stack</span>
-<span class="c-rule">Backend: Node.js 22 + Fastify + Drizzle ORM</span>
-<span class="c-rule">Frontend: React 19 + TailwindCSS v4</span>
-<span class="c-rule">Testing: Vitest + Playwright (80% gate)</span></div>
-
-      <div style="font-size:12px;margin-bottom:8px;color:var(--text-dim)">4 — highest priority</div>
-      <div class="code-block"><span class="c-cmt"># ./CLAUDE.md  (project root, checked into git)</span>
-
-<span class="c-head">## Auth</span>
-<span class="c-rule">Always call `getVerifiedUser(req)` — never</span>
-<span class="c-rule">access req.user directly.  <span class="c-cmt"># overrides team default</span></span>
-
-<span class="c-head">## Sprint 23</span>
-<span class="c-rule">Goal: SAML 2.0 SSO integration</span>
-<span class="c-rule">Blocker: saml-service.ts IdP metadata parsing</span>
-<span class="c-rule">Freeze: src/billing/ (mid-migration, @marcos)</span></div>
-    </div>
-
-    <!-- Hooks tab -->
-    <div class="merged-view" id="panel-hooks" style="display:none">
-      <p style="font-size:13px;color:var(--text-muted);margin-bottom:16px">Hooks provide deterministic, bypass-proof enforcement of business rules. A <code>PreToolUse</code> hook returning <code>deny</code> blocks the action even in <code>bypassPermissions</code> mode.</p>
-
-      <div class="code-block"><span class="c-cmt">// .claude/settings.json — Widget Co / platform</span>
-{
-  <span class="c-key">"allowManagedHooksOnly"</span>: <span class="c-val">true</span>,  <span class="c-cmt">// org admin lock</span>
-  <span class="c-key">"hooks"</span>: {
-    <span class="c-key">"SessionStart"</span>: [{
-      <span class="c-key">"type"</span>: <span class="c-str">"command"</span>,
-      <span class="c-key">"command"</span>: <span class="c-str">"scripts/inject-client-context.sh widget-co"</span>
-    }],
-    <span class="c-key">"PreToolUse"</span>: [{
-      <span class="c-key">"matcher"</span>: <span class="c-str">"Bash"</span>,
-      <span class="c-key">"hooks"</span>: [{
-        <span class="c-key">"type"</span>: <span class="c-str">"command"</span>,
-        <span class="c-key">"command"</span>: <span class="c-str">".claude/hooks/block-direct-push.sh"</span>
-      }]
-    }],
-    <span class="c-key">"PostToolUse"</span>: [{
-      <span class="c-key">"matcher"</span>: <span class="c-str">"Write|Edit"</span>,
-      <span class="c-key">"hooks"</span>: [{
-        <span class="c-key">"type"</span>: <span class="c-str">"http"</span>,
-        <span class="c-key">"url"</span>: <span class="c-str">"https://compliance.widget-co.com/scan"</span>,
-        <span class="c-key">"allowedEnvVars"</span>: [<span class="c-str">"WIDGET_COMPLIANCE_TOKEN"</span>]
-      }]
-    }],
-    <span class="c-key">"Stop"</span>: [{
-      <span class="c-key">"type"</span>: <span class="c-str">"command"</span>,
-      <span class="c-key">"command"</span>: <span class="c-str">"npx vitest --run && echo PASS || exit 1"</span>
-    }]
-  }
-}</div>
-    </div>
+  <div class="sec-label">Global</div>
+  <div class="tree-item" id="nav-global" onclick="selectBiz('global')">
+    <span class="dot dot-g"></span> ~/.claude/CLAUDE.md
+    <span class="count" id="cnt-global">5</span>
   </div>
-
-  <!-- Right panel -->
-  <div class="right-panel">
-    <div class="right-header">
-      Active Sessions
-      <span class="right-header-sub">across all businesses</span>
-    </div>
-    <div class="right-body">
-
-      <div class="stat-row">
-        <div class="stat-card">
-          <div class="num" style="color:var(--level-global)">3</div>
-          <div class="label">Running</div>
-        </div>
-        <div class="stat-card">
-          <div class="num" style="color:var(--accent2)">4</div>
-          <div class="label">Businesses</div>
-        </div>
-        <div class="stat-card">
-          <div class="num" style="color:var(--level-project)">7</div>
-          <div class="label">Repos</div>
-        </div>
-        <div class="stat-card">
-          <div class="num" style="color:var(--accent5)">2</div>
-          <div class="label">Overrides</div>
-        </div>
-      </div>
-
-      <div class="section-label">Running</div>
-
-      <div class="session-card">
-        <div class="session-card-top">
-          <span class="dot dot-org"></span>
-          <span class="session-name">widget/platform</span>
-          <span class="session-status running">● running</span>
-        </div>
-        <div class="session-meta">Widget Co · Sprint 23 · SSO feature</div>
-      </div>
-
-      <div class="session-card">
-        <div class="session-card-top">
-          <span class="dot dot-org"></span>
-          <span class="session-name">acme/webapp</span>
-          <span class="session-status running">● running</span>
-        </div>
-        <div class="session-meta">Acme Corp · Dashboard redesign</div>
-      </div>
-
-      <div class="session-card">
-        <div class="session-card-top">
-          <span class="dot dot-org"></span>
-          <span class="session-name">globex/data-pipeline</span>
-          <span class="session-status running">● running</span>
-        </div>
-        <div class="session-meta">Globex Industries · ETL refactor</div>
-      </div>
-
-      <div class="section-label" style="margin-top:16px">Idle</div>
-
-      <div class="session-card">
-        <div class="session-card-top">
-          <span class="dot dot-gray"></span>
-          <span class="session-name">startup/mvp</span>
-          <span class="session-status idle">idle</span>
-        </div>
-        <div class="session-meta">Startup Inc · Last active 2h ago</div>
-      </div>
-
-      <hr class="divider">
-
-      <div class="section-label">Business Goals Progress</div>
-
-      <div class="goal-item">
-        <div class="goal-top">
-          <span class="goal-name">Widget Co — MRR Growth</span>
-          <span class="goal-pct">62%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width:62%;background:var(--level-global)"></div>
-        </div>
-      </div>
-
-      <div class="goal-item">
-        <div class="goal-top">
-          <span class="goal-name">Acme Corp — Dashboard v2</span>
-          <span class="goal-pct">41%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width:41%;background:var(--accent2)"></div>
-        </div>
-      </div>
-
-      <div class="goal-item">
-        <div class="goal-top">
-          <span class="goal-name">Globex — Pipeline SLA</span>
-          <span class="goal-pct">85%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width:85%;background:var(--level-team)"></div>
-        </div>
-      </div>
-
-      <div class="goal-item">
-        <div class="goal-top">
-          <span class="goal-name">Startup Inc — MVP Launch</span>
-          <span class="goal-pct">28%</span>
-        </div>
-        <div class="progress-bar">
-          <div class="progress-fill" style="width:28%;background:var(--level-project)"></div>
-        </div>
-      </div>
-
-      <hr class="divider">
-
-      <div class="section-label">Rule Inheritance Map</div>
-      <p style="font-size:12px;color:var(--text-muted);margin-bottom:10px;line-height:1.5">widget/platform inherits from 4 scopes. 18 rules active, 1 project-level override.</p>
-
-      <div style="font-size:12px;display:flex;flex-direction:column;gap:4px">
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="dot dot-global"></span>
-          <span style="color:var(--text-muted)">~/.claude/CLAUDE.md</span>
-          <span class="tree-count" style="margin-left:auto">5 rules</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;padding-left:12px">
-          <span style="color:var(--text-dim)">↓</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="dot dot-org"></span>
-          <span style="color:var(--text-muted)">widget-co/CLAUDE.md</span>
-          <span class="tree-count" style="margin-left:auto">8 rules</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;padding-left:12px">
-          <span style="color:var(--text-dim)">↓</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="dot dot-team"></span>
-          <span style="color:var(--text-muted)">platform-team/CLAUDE.md</span>
-          <span class="tree-count" style="margin-left:auto">3 rules</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px;padding-left:12px">
-          <span style="color:var(--text-dim)">↓</span>
-        </div>
-        <div style="display:flex;align-items:center;gap:8px">
-          <span class="dot dot-project"></span>
-          <span style="color:var(--text-muted)">./CLAUDE.md</span>
-          <span class="tree-count" style="margin-left:auto">2 rules</span>
-        </div>
-      </div>
-
-    </div>
+  <div class="sec-label" id="biz-section-label">Businesses</div>
+  <div id="biz-tree"></div>
+  <div class="sec-label" style="margin-top:6px">Sessions</div>
+  <div class="tree-item" id="nav-sessions" onclick="selectBiz('sessions')">
+    <span class="dot dot-x"></span> Session Monitor
   </div>
 </div>
 
-<script>
-  function selectView(id) {
-    document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
-    const nav = document.getElementById('nav-' + id);
-    if (nav) nav.classList.add('active');
+<!-- Main -->
+<div class="main">
+  <div class="main-header">
+    <div class="main-header-info">
+      <h2 id="main-title">Select a business</h2>
+      <p id="main-sub">Choose a business or project from the sidebar</p>
+    </div>
+    <div class="main-header-actions" id="main-actions"></div>
+  </div>
+  <div class="tabs" id="tab-bar">
+    <div class="tab active" onclick="switchTab(this,'merged')">Merged View</div>
+    <div class="tab" onclick="switchTab(this,'source')">Source Files</div>
+    <div class="tab" onclick="switchTab(this,'hooks')">Hooks</div>
+    <div class="tab" onclick="switchTab(this,'run')">Run Session</div>
+  </div>
+  <div class="panel" id="panel-merged"><div style="color:var(--muted);padding:20px 0">Select a business from the sidebar to view its rules.</div></div>
+  <div class="panel" id="panel-source" style="display:none"></div>
+  <div class="panel" id="panel-hooks" style="display:none"></div>
+  <div class="panel" id="panel-run" style="display:none"></div>
+</div>
 
-    const titles = {
-      'global':         ['~/.claude/CLAUDE.md — User Global', 'Applies to every session on this machine · 5 rules'],
-      'acme':           ['Acme Corp — Org-level CLAUDE.md', 'Inherited by all 2 Acme repos · 8 rules'],
-      'acme-web':       ['acme/webapp — Effective CLAUDE.md', 'Merged rule set from 3 levels · 14 active rules'],
-      'acme-api':       ['acme/api-service — Effective CLAUDE.md', 'Merged rule set from 3 levels · 13 active rules'],
-      'widget':         ['Widget Co — Org-level CLAUDE.md', 'Inherited by all 2 Widget repos · 6 rules'],
-      'widget-mobile':  ['widget/mobile-app — Effective CLAUDE.md', 'Merged rule set from 4 levels · 16 active rules'],
-      'widget-platform':['widget/platform — Effective CLAUDE.md', 'Merged rule set from 4 inheritance levels · 18 active rules · 1 override'],
-      'globex':         ['Globex Industries — Org-level CLAUDE.md', 'Inherited by all 1 Globex repos · 11 rules'],
-      'globex-data':    ['globex/data-pipeline — Effective CLAUDE.md', 'Merged rule set from 3 levels · 15 active rules'],
-      'startup':        ['Startup Inc — Org-level CLAUDE.md', 'Inherited by all 1 Startup repos · 3 rules'],
-      'startup-mvp':    ['startup/mvp — Effective CLAUDE.md', 'Merged rule set from 2 levels · 8 active rules'],
-      'sessions':       ['Session Monitor', 'All active Claude Code sessions across businesses'],
-    };
-    const t = titles[id] || ['Dashboard', ''];
-    document.getElementById('main-title').textContent = t[0];
-    document.getElementById('main-sub').textContent = t[1];
+<!-- Right -->
+<div class="right">
+  <div class="right-header">
+    <h3>Live Dashboard</h3>
+    <span id="right-time"></span>
+  </div>
+  <div class="right-body">
+    <div class="stat-grid">
+      <div class="stat-card"><div class="stat-num" style="color:var(--green)" id="stat-run">3</div><div class="stat-label">Running</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--blue)" id="stat-biz">4</div><div class="stat-label">Businesses</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--purple)" id="stat-repos">7</div><div class="stat-label">Repos</div></div>
+      <div class="stat-card"><div class="stat-num" style="color:var(--orange)" id="stat-rules">46</div><div class="stat-label">Total Rules</div></div>
+    </div>
+    <div class="sec">Active Sessions</div>
+    <div id="session-list"></div>
+    <div class="divider"></div>
+    <div class="sec">Goal Progress</div>
+    <div id="goal-list"></div>
+    <div class="divider"></div>
+    <div class="sec">Rule Inheritance</div>
+    <div id="inherit-map"></div>
+  </div>
+</div>
+</div>
+
+<!-- Toast container -->
+<div class="toast-container" id="toast-container"></div>
+
+<!-- ── New Business Modal ── -->
+<div class="overlay" id="modal-newBiz" onclick="closeOnBg(event,'newBiz')">
+<div class="modal">
+  <div class="modal-header">
+    <h3>New Business</h3>
+    <button class="modal-close" onclick="closeModal('newBiz')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="step-pills">
+      <div class="step-pill active" id="step1-pill">1 · Identity</div>
+      <div class="step-pill" id="step2-pill">2 · Goals</div>
+      <div class="step-pill" id="step3-pill">3 · Stack</div>
+    </div>
+    <div id="step1">
+      <div class="field"><label>Business Name</label><input id="nb-name" placeholder="e.g. Acme Corp" /></div>
+      <div class="field"><label>Short ID (for paths)</label><input id="nb-id" placeholder="e.g. acme-corp" /></div>
+      <div class="field"><label>Industry / Domain</label><input id="nb-domain" placeholder="e.g. B2B SaaS, E-commerce, Fintech" /></div>
+      <div class="field"><label>Accent Color</label>
+        <div class="color-options" id="color-opts">
+          <div class="color-opt sel" style="background:#79c0ff" data-c="var(--blue)" onclick="pickColor(this,'#79c0ff')"></div>
+          <div class="color-opt" style="background:#7ee787" data-c="var(--green)" onclick="pickColor(this,'#7ee787')"></div>
+          <div class="color-opt" style="background:#d2a679" data-c="var(--orange)" onclick="pickColor(this,'#d2a679')"></div>
+          <div class="color-opt" style="background:#bc8cff" data-c="var(--purple)" onclick="pickColor(this,'#bc8cff')"></div>
+          <div class="color-opt" style="background:#f78166" data-c="var(--red)" onclick="pickColor(this,'#f78166')"></div>
+          <div class="color-opt" style="background:#58a6ff" data-c="#58a6ff" onclick="pickColor(this,'#58a6ff')"></div>
+        </div>
+      </div>
+    </div>
+    <div id="step2" style="display:none">
+      <div class="field"><label>Primary Business Goal</label><textarea id="nb-goal" placeholder="e.g. Grow B2B SaaS MRR by 40% in FY2026. Every feature decision should serve retention and expansion."></textarea></div>
+      <div class="field"><label>Target Audience</label><input id="nb-audience" placeholder="e.g. Enterprise procurement teams, non-technical buyers" /></div>
+      <div class="field"><label>Settled Architecture Decisions (one per line)</label><textarea id="nb-arch" placeholder="Multi-tenant PostgreSQL with RLS&#10;Do not suggest separate databases per tenant"></textarea></div>
+    </div>
+    <div id="step3" style="display:none">
+      <div class="field-row">
+        <div class="field"><label>Backend Stack</label><input id="nb-backend" placeholder="e.g. Node.js + Fastify" /></div>
+        <div class="field"><label>Frontend Stack</label><input id="nb-frontend" placeholder="e.g. React + Tailwind" /></div>
+      </div>
+      <div class="field"><label>Testing Requirements</label><input id="nb-testing" placeholder="e.g. Vitest + Playwright, 80% coverage gate" /></div>
+      <div class="field"><label>Initial Repo Name</label><input id="nb-repo" placeholder="e.g. webapp, api-service" /></div>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" id="nb-back" onclick="nbStep(-1)" style="display:none">← Back</button>
+    <button class="btn" onclick="closeModal('newBiz')">Cancel</button>
+    <button class="btn btn-primary" id="nb-next" onclick="nbStep(1)">Next →</button>
+  </div>
+</div>
+</div>
+
+<!-- ── Edit Rule Modal ── -->
+<div class="overlay" id="modal-editRule" onclick="closeOnBg(event,'editRule')">
+<div class="modal" style="width:460px">
+  <div class="modal-header">
+    <h3 id="editRule-title">Edit Rule</h3>
+    <button class="modal-close" onclick="closeModal('editRule')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field"><label>Key / Category</label><input id="er-key" placeholder="e.g. Primary goal, Auth, Do not touch" /></div>
+    <div class="field"><label>Rule Content</label><textarea id="er-val" style="min-height:100px"></textarea></div>
+    <div class="field"><label>Level</label>
+      <select id="er-level">
+        <option value="global">Global (~/.claude/)</option>
+        <option value="org">Org-level</option>
+        <option value="team">Team-level</option>
+        <option value="project">Project (./CLAUDE.md)</option>
+      </select>
+    </div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('editRule')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveRule()">Save Rule</button>
+  </div>
+</div>
+</div>
+
+<!-- ── Session Detail Modal ── -->
+<div class="overlay" id="modal-session" onclick="closeOnBg(event,'session')">
+<div class="modal" style="width:480px">
+  <div class="modal-header">
+    <h3 id="sess-modal-title">Session Details</h3>
+    <button class="modal-close" onclick="closeModal('session')">✕</button>
+  </div>
+  <div class="modal-body" id="sess-modal-body"></div>
+  <div class="modal-footer" id="sess-modal-footer"></div>
+</div>
+</div>
+
+<!-- ── Goal Edit Modal ── -->
+<div class="overlay" id="modal-goal" onclick="closeOnBg(event,'goal')">
+<div class="modal" style="width:400px">
+  <div class="modal-header">
+    <h3>Update Goal Progress</h3>
+    <button class="modal-close" onclick="closeModal('goal')">✕</button>
+  </div>
+  <div class="modal-body">
+    <div class="field"><label id="goal-modal-name">Goal</label>
+      <input type="range" id="goal-slider" min="0" max="100" style="width:100%;accent-color:var(--blue)" oninput="document.getElementById('goal-slider-val').textContent=this.value+'%'">
+    </div>
+    <div style="text-align:center;font-size:20px;font-weight:700;color:var(--blue)" id="goal-slider-val">50%</div>
+  </div>
+  <div class="modal-footer">
+    <button class="btn" onclick="closeModal('goal')">Cancel</button>
+    <button class="btn btn-primary" onclick="saveGoal()">Update</button>
+  </div>
+</div>
+</div>
+
+<script>
+// ── State ──────────────────────────────────────────────────────────────
+let state = {
+  selectedBiz: null,
+  selectedRepo: null,
+  currentTab: 'merged',
+  editingRule: null,
+  editingGoal: null,
+  nbStep: 1,
+  nbColor: '#79c0ff',
+
+  globalRules: [
+    { id: 'g1', key: 'Code style', val: 'Prefer explicit types. No `any`. Functions > 40 lines: ask before continuing.', level: 'global' },
+    { id: 'g2', key: 'Git', val: 'Conventional commits (feat/fix/chore). Never force-push main.', level: 'global' },
+    { id: 'g3', key: 'Communication', val: 'When blocked, surface the exact error + 2 options. Do not spin.', level: 'global' },
+    { id: 'g4', key: 'Security', val: 'No secrets in code. Use env vars. Validate all external inputs.', level: 'global' },
+    { id: 'g5', key: 'Comments', val: 'Only comment the WHY when non-obvious. No docstrings on self-evident functions.', level: 'global' },
+  ],
+
+  businesses: [
+    {
+      id: 'widget', name: 'Widget Co', color: '#79c0ff',
+      domain: 'B2B SaaS',
+      repos: [
+        { id: 'widget-platform', name: 'platform', status: 'running', task: 'SSO / SAML 2.0 feature', branch: 'feat/sso-saml' },
+        { id: 'widget-mobile', name: 'mobile-app', status: 'idle', task: 'Last active 3h ago', branch: 'main' },
+      ],
+      orgRules: [
+        { id: 'w1', key: 'Primary goal', val: 'Grow B2B SaaS platform MRR by 40% in FY2026. Every feature decision should serve retention and expansion revenue.', level: 'org' },
+        { id: 'w2', key: 'Audience', val: 'Enterprise procurement teams. Non-technical buyers. WCAG 2.1 AA required on all UI.', level: 'org' },
+        { id: 'w3', key: 'Architecture', val: 'Multi-tenant PostgreSQL (row-level security). Do not suggest separate databases per tenant.', level: 'org' },
+      ],
+      teamRules: [
+        { id: 'w4', key: 'Backend', val: 'Node.js 22 + Fastify + Drizzle ORM. No Prisma — already migrated.', level: 'team' },
+        { id: 'w5', key: 'Frontend', val: 'React 19 + TailwindCSS v4. Storybook for all new components.', level: 'team' },
+        { id: 'w6', key: 'Testing', val: 'Vitest + Playwright. 80% coverage gate in CI. Never skip for speed.', level: 'team' },
+      ],
+      projectRules: {
+        'widget-platform': [
+          { id: 'wp1', key: 'Auth', val: 'Always call `getVerifiedUser(req)` — never access `req.user` directly.', level: 'project' },
+          { id: 'wp2', key: 'Sprint goal', val: 'SAML 2.0 SSO integration. Blocker: saml-service.ts IdP metadata parsing.', level: 'project' },
+          { id: 'wp3', key: 'Freeze', val: 'src/billing/ — mid-migration to Stripe v4 by @marcos.', level: 'project' },
+        ],
+        'widget-mobile': [
+          { id: 'wm1', key: 'Platform', val: 'React Native 0.74. Target iOS 16+ and Android 12+.', level: 'project' },
+          { id: 'wm2', key: 'State', val: 'Zustand for global state. React Query for server state. No Redux.', level: 'project' },
+        ],
+      },
+      hooks: [
+        { id: 'h1', event: 'PreToolUse', name: 'Block direct push to main', desc: 'Prevents `git push * main` — must go through PR', enabled: true },
+        { id: 'h2', event: 'PostToolUse', name: 'Compliance scan', desc: 'Fires IP policy scan on every Write/Edit', enabled: true },
+        { id: 'h3', event: 'Stop', name: 'Test gate', desc: 'Blocks session end until vitest --run passes', enabled: false },
+      ],
+      progress: 62,
+    },
+    {
+      id: 'acme', name: 'Acme Corp', color: '#7ee787',
+      domain: 'E-commerce',
+      repos: [
+        { id: 'acme-web', name: 'webapp', status: 'running', task: 'Dashboard v2 redesign', branch: 'feat/dashboard-v2' },
+        { id: 'acme-api', name: 'api-service', status: 'idle', task: 'Last active 1d ago', branch: 'main' },
+      ],
+      orgRules: [
+        { id: 'a1', key: 'Primary goal', val: 'Increase checkout conversion rate by 25% by Q3. Remove friction from purchase flow.', level: 'org' },
+        { id: 'a2', key: 'Audience', val: 'Consumer shoppers aged 25–45. Mobile-first design (60% of traffic is mobile).', level: 'org' },
+        { id: 'a3', key: 'Architecture', val: 'Monorepo (Turborepo). Shared UI library in packages/ui. Do not duplicate components.', level: 'org' },
+      ],
+      teamRules: [
+        { id: 'a4', key: 'Backend', val: 'Python 3.12 + FastAPI + SQLAlchemy. Async everywhere.', level: 'team' },
+        { id: 'a5', key: 'Frontend', val: 'Next.js 14 + Tailwind + shadcn/ui. Server components by default.', level: 'team' },
+        { id: 'a6', key: 'Testing', val: 'pytest + Cypress. E2E tests required for all checkout flows.', level: 'team' },
+      ],
+      projectRules: {
+        'acme-web': [
+          { id: 'aw1', key: 'Sprint goal', val: 'Dashboard v2: new analytics widgets. Design in Figma (link in Notion).', level: 'project' },
+          { id: 'aw2', key: 'Do not touch', val: 'checkout/legacy/ — A/B test running, changes will invalidate experiment.', level: 'project' },
+        ],
+        'acme-api': [
+          { id: 'aa1', key: 'Sprint goal', val: 'Migrate product search to Elasticsearch. Old Postgres FTS to stay as fallback.', level: 'project' },
+        ],
+      },
+      hooks: [
+        { id: 'ha1', event: 'SessionStart', name: 'Load Acme context', desc: 'Injects current sprint + A/B test status', enabled: true },
+        { id: 'ha2', event: 'PostToolUse', name: 'GDPR scan', desc: 'Scans writes for PII exposure', enabled: true },
+      ],
+      progress: 41,
+    },
+    {
+      id: 'globex', name: 'Globex Industries', color: '#d2a679',
+      domain: 'Data / Infrastructure',
+      repos: [
+        { id: 'globex-data', name: 'data-pipeline', status: 'running', task: 'ETL refactor — Spark migration', branch: 'refactor/spark-etl' },
+      ],
+      orgRules: [
+        { id: 'gl1', key: 'Primary goal', val: 'Reduce pipeline latency to <5min P99 by end of Q2. Current P99 is 18min.', level: 'org' },
+        { id: 'gl2', key: 'Compliance', val: 'SOC2 Type II in scope. No PII in logs. All data access must be audited.', level: 'org' },
+        { id: 'gl3', key: 'Architecture', val: 'AWS-native. No GCP/Azure dependencies. Terraform for all infra.', level: 'org' },
+        { id: 'gl4', key: 'Data contracts', val: 'All schema changes require a migration + backward-compatible default. No breaking changes.', level: 'org' },
+      ],
+      teamRules: [
+        { id: 'gl5', key: 'Stack', val: 'Python 3.12 + Apache Spark 3.5 + Delta Lake. dbt for transformations.', level: 'team' },
+        { id: 'gl6', key: 'Testing', val: 'Unit tests with pyspark-test. Integration tests run against dev cluster.', level: 'team' },
+        { id: 'gl7', key: 'Style', val: 'Type hints required. Ruff for linting. Black for formatting.', level: 'team' },
+      ],
+      projectRules: {
+        'globex-data': [
+          { id: 'gd1', key: 'Sprint goal', val: 'Migrate ingestion layer from Pandas to Spark. Target: orders + inventory tables first.', level: 'project' },
+          { id: 'gd2', key: 'Performance', val: 'Profile before optimizing. Bottleneck is currently shuffle in join stage.', level: 'project' },
+        ],
+      },
+      hooks: [
+        { id: 'hg1', event: 'PreToolUse', name: 'PII guard', desc: 'Blocks writes containing PII patterns (SSN, email regexes)', enabled: true },
+        { id: 'hg2', event: 'PostToolUse', name: 'Audit log', desc: 'Logs all file writes to compliance endpoint', enabled: true },
+        { id: 'hg3', event: 'Stop', name: 'Schema validation', desc: 'Validates data contracts before session ends', enabled: true },
+      ],
+      progress: 85,
+    },
+    {
+      id: 'startup', name: 'Startup Inc', color: '#bc8cff',
+      domain: 'Consumer App',
+      repos: [
+        { id: 'startup-mvp', name: 'mvp', status: 'paused', task: 'Paused — founder on fundraising', branch: 'dev' },
+      ],
+      orgRules: [
+        { id: 's1', key: 'Primary goal', val: 'Ship MVP to 100 beta users by June 15. Speed over polish at this stage.', level: 'org' },
+        { id: 's2', key: 'Philosophy', val: 'Do the simplest thing that works. No premature abstraction. Delete code over adding it.', level: 'org' },
+      ],
+      teamRules: [
+        { id: 's3', key: 'Stack', val: 'TypeScript + Next.js + Supabase. Vercel for hosting. Keep it small.', level: 'team' },
+      ],
+      projectRules: {
+        'startup-mvp': [
+          { id: 'sm1', key: 'Status', val: 'Auth + onboarding done. Core loop 60% complete. Next: notifications.', level: 'project' },
+        ],
+      },
+      hooks: [
+        { id: 'hs1', event: 'SessionStart', name: 'Load MVP status', desc: 'Injects current completion status from status.md', enabled: true },
+      ],
+      progress: 28,
+    },
+  ],
+
+  sessions: [], // built from businesses
+};
+
+// ── Init ──────────────────────────────────────────────────────────────
+function init() {
+  rebuildSessions();
+  renderSidebar();
+  renderRight();
+  updateStats();
+  setInterval(() => { document.getElementById('right-time').textContent = new Date().toLocaleTimeString(); }, 1000);
+  selectBiz('widget', 'widget-platform');
+}
+
+function rebuildSessions() {
+  state.sessions = [];
+  state.businesses.forEach(b => {
+    b.repos.forEach(r => {
+      state.sessions.push({ bizId: b.id, bizName: b.name, repoId: r.id, repoName: r.name, status: r.status, task: r.task, branch: r.branch, color: b.color });
+    });
+  });
+}
+
+// ── Sidebar ──────────────────────────────────────────────────────────
+function renderSidebar() {
+  const tree = document.getElementById('biz-tree');
+  tree.innerHTML = '';
+  state.businesses.forEach(b => {
+    const runningCount = b.repos.filter(r => r.status === 'running').length;
+    const bDiv = document.createElement('div');
+    bDiv.innerHTML = `
+      <div class="tree-item" id="nav-${b.id}" onclick="selectBiz('${b.id}')">
+        <span class="dot" style="background:${b.color}"></span>
+        ${b.name}
+        <span class="count" id="cnt-${b.id}">${b.orgRules.length + b.teamRules.length}</span>
+        <span class="tree-actions">
+          <button class="btn btn-sm btn-icon" title="Add repo" onclick="event.stopPropagation();addRepo('${b.id}')">+</button>
+          <button class="btn btn-sm btn-icon btn-danger" title="Delete" onclick="event.stopPropagation();deleteBiz('${b.id}')">✕</button>
+        </span>
+      </div>
+      ${b.repos.map(r => `
+        <div class="tree-item sub" id="nav-${r.id}" onclick="selectBiz('${b.id}','${r.id}')">
+          <span class="dot" style="background:${r.status==='running'?b.color:r.status==='paused'?'var(--orange)':'var(--dim)'}"></span>
+          ${b.id}/${r.name}
+          <span class="tree-actions">
+            <button class="btn btn-sm btn-icon btn-danger" title="Remove" onclick="event.stopPropagation();deleteRepo('${b.id}','${r.id}')">✕</button>
+          </span>
+        </div>`).join('')}
+    `;
+    tree.appendChild(bDiv);
+  });
+}
+
+function filterSidebar(q) {
+  document.querySelectorAll('.tree-item').forEach(el => {
+    el.style.display = q === '' || el.textContent.toLowerCase().includes(q.toLowerCase()) ? '' : 'none';
+  });
+}
+
+// ── Selection ────────────────────────────────────────────────────────
+function selectBiz(bizId, repoId) {
+  state.selectedBiz = bizId;
+  state.selectedRepo = repoId || null;
+
+  document.querySelectorAll('.tree-item').forEach(el => el.classList.remove('active'));
+  const navEl = document.getElementById('nav-' + (repoId || bizId));
+  if (navEl) navEl.classList.add('active');
+
+  if (bizId === 'global') {
+    document.getElementById('main-title').textContent = '~/.claude/CLAUDE.md — User Global';
+    document.getElementById('main-sub').textContent = 'Applies to every session on this machine · ' + state.globalRules.length + ' rules';
+    document.getElementById('main-actions').innerHTML = `<button class="btn btn-sm" onclick="openAddRule('global')">+ Add Rule</button>`;
+    renderGlobalPanel();
+  } else if (bizId === 'sessions') {
+    document.getElementById('main-title').textContent = 'Session Monitor';
+    document.getElementById('main-sub').textContent = 'All Claude Code sessions across businesses';
+    document.getElementById('main-actions').innerHTML = '';
+    renderSessionPanel();
+  } else {
+    const biz = getBiz(bizId);
+    if (repoId) {
+      const repo = biz.repos.find(r => r.id === repoId);
+      document.getElementById('main-title').textContent = `${biz.id}/${repo.name} — Effective CLAUDE.md`;
+      const ruleCount = state.globalRules.length + biz.orgRules.length + biz.teamRules.length + (biz.projectRules[repoId]||[]).length;
+      document.getElementById('main-sub').textContent = `Merged from 4 levels · ${ruleCount} active rules · Business: ${biz.name}`;
+      document.getElementById('main-actions').innerHTML = `
+        <button class="btn btn-sm" onclick="launchSession('${bizId}','${repoId}')">▶ Run Session</button>
+        <button class="btn btn-sm" onclick="openAddRule('project','${bizId}','${repoId}')">+ Add Rule</button>`;
+    } else {
+      document.getElementById('main-title').textContent = `${biz.name} — Org CLAUDE.md`;
+      document.getElementById('main-sub').textContent = `${biz.domain} · ${biz.repos.length} repos · ${biz.orgRules.length + biz.teamRules.length} org-level rules`;
+      document.getElementById('main-actions').innerHTML = `
+        <button class="btn btn-sm" onclick="openAddRule('org','${bizId}')">+ Add Org Rule</button>
+        <button class="btn btn-sm btn-danger" onclick="deleteBiz('${bizId}')">Delete Business</button>`;
+    }
+    renderMergedPanel();
+    renderSourcePanel();
+    renderHooksPanel();
+    renderRunPanel();
+  }
+  highlightSession();
+}
+
+function getBiz(id) { return state.businesses.find(b => b.id === id); }
+
+// ── Merged Panel ─────────────────────────────────────────────────────
+function renderMergedPanel() {
+  const biz = getBiz(state.selectedBiz);
+  const repoId = state.selectedRepo;
+  const projRules = repoId ? (biz.projectRules[repoId] || []) : [];
+
+  let html = `
+    <div class="info-box">
+      <strong>Inheritance order:</strong> Closer files win. Color = which level contributed the rule.
+      Click any rule to edit · <em>+ Add Rule</em> to extend any level.
+    </div>
+    <div class="legend">
+      <div class="leg"><span class="dot dot-g"></span> User global</div>
+      <div class="leg"><span class="dot dot-b"></span> Org-level</div>
+      <div class="leg"><span class="dot dot-o"></span> Team-level</div>
+      <div class="leg"><span class="dot dot-p"></span> Project</div>
+    </div>`;
+
+  html += renderRuleBlock('Developer Preferences', '~/.claude/CLAUDE.md', state.globalRules, '#7ee787', 'global', null, null);
+  html += renderRuleBlock(`${biz.name} — Org Goals`, `~/clients/${biz.id}/CLAUDE.md`, biz.orgRules, '#79c0ff', 'org', biz.id, null);
+  html += renderRuleBlock('Team Conventions', `~/clients/${biz.id}/team/CLAUDE.md`, biz.teamRules, '#d2a679', 'team', biz.id, null);
+  if (repoId) {
+    html += renderRuleBlock('Project Rules', './CLAUDE.md', projRules, '#bc8cff', 'project', biz.id, repoId);
   }
 
-  function switchTab(el, panel) {
-    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
-    el.classList.add('active');
-    ['merged','source','hooks'].forEach(p => {
-      document.getElementById('panel-' + p).style.display = p === panel ? '' : 'none';
+  document.getElementById('panel-merged').innerHTML = html;
+}
+
+function renderRuleBlock(title, src, rules, color, level, bizId, repoId) {
+  const rows = rules.map(r => `
+    <div class="rule-row" onclick="openEditRule('${r.id}','${level}','${bizId||''}','${repoId||''}')">
+      <div class="rule-bar" style="background:${color}"></div>
+      <div class="rule-content">
+        <div class="rule-key">${escHtml(r.key)}</div>
+        <div class="rule-val">${escHtml(r.val)}</div>
+      </div>
+      <div class="row-actions">
+        <button class="btn btn-sm btn-icon" onclick="event.stopPropagation();openEditRule('${r.id}','${level}','${bizId||''}','${repoId||''}')">✎</button>
+        <button class="btn btn-sm btn-icon btn-danger" onclick="event.stopPropagation();deleteRule('${r.id}','${level}','${bizId||''}','${repoId||''}')">✕</button>
+      </div>
+    </div>`).join('');
+  return `
+    <div class="rule-block">
+      <div class="rule-block-head" onclick="toggleBlock(this)">
+        <span class="dot" style="background:${color}"></span>
+        <span class="rb-title">${title}</span>
+        <span class="rb-src">${src}</span>
+        <span class="rb-chevron">▾</span>
+      </div>
+      <div class="rule-body">
+        ${rows || '<div style="padding:10px 12px;color:var(--dim);font-size:12px">No rules yet.</div>'}
+        <div class="add-rule-row" onclick="openAddRule('${level}','${bizId||''}','${repoId||''}')">
+          <span style="font-size:14px">＋</span> Add rule to this level
+        </div>
+      </div>
+    </div>`;
+}
+
+// ── Global Panel ─────────────────────────────────────────────────────
+function renderGlobalPanel() {
+  const html = `
+    <div class="info-box">User-global rules apply to <strong>every session on this machine</strong>, across all businesses.</div>
+    ${renderRuleBlock('Developer Preferences', '~/.claude/CLAUDE.md', state.globalRules, '#7ee787', 'global', null, null)}`;
+  document.getElementById('panel-merged').innerHTML = html;
+}
+
+// ── Source Panel ─────────────────────────────────────────────────────
+function renderSourcePanel() {
+  const biz = getBiz(state.selectedBiz);
+  const repoId = state.selectedRepo;
+  const projRules = repoId ? (biz.projectRules[repoId] || []) : [];
+
+  const toMd = (rules) => rules.map(r => `- **${r.key}**: ${r.val}`).join('\n');
+  const files = [
+    { label: '1 — lowest priority', path: '~/.claude/CLAUDE.md', rules: state.globalRules },
+    { label: '2', path: `~/clients/${biz.id}/CLAUDE.md`, rules: biz.orgRules },
+    { label: '3', path: `~/clients/${biz.id}/team/CLAUDE.md`, rules: biz.teamRules },
+    ...(repoId ? [{ label: '4 — highest priority', path: './CLAUDE.md', rules: projRules }] : []),
+  ];
+
+  document.getElementById('panel-source').innerHTML = `
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+      Files loaded in priority order. Rules from files listed <em>lower</em> override those above.
+    </p>` +
+    files.map(f => `
+      <div style="font-size:11px;color:var(--dim);margin-bottom:6px">${f.label}</div>
+      <div class="code"># ${f.path}\n\n${toMd(f.rules) || '(no rules)'}</div>`
+    ).join('');
+}
+
+// ── Hooks Panel ─────────────────────────────────────────────────────
+function renderHooksPanel() {
+  const biz = getBiz(state.selectedBiz);
+  const hookRows = biz.hooks.map((h, i) => `
+    <div class="hook-row">
+      <div class="hook-info">
+        <div class="hook-name">
+          <span class="hook-event">${h.event}</span> ${escHtml(h.name)}
+        </div>
+        <div class="hook-desc">${escHtml(h.desc)}</div>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" ${h.enabled ? 'checked' : ''} onchange="toggleHook('${biz.id}',${i},this.checked)">
+        <span class="toggle-slider"></span>
+      </label>
+    </div>`).join('');
+
+  document.getElementById('panel-hooks').innerHTML = `
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+      Hooks fire at lifecycle events and provide deterministic, bypass-proof enforcement.
+      A <code>PreToolUse</code> deny blocks the action even in <code>bypassPermissions</code> mode.
+    </p>
+    <div class="rule-block" style="margin-bottom:14px">
+      <div class="rule-block-head">
+        <span class="dot" style="background:${biz.color}"></span>
+        <span class="rb-title">${biz.name} — Active Hooks</span>
+        <span class="rb-src">.claude/settings.json</span>
+      </div>
+      <div class="rule-body" style="padding:4px 12px">
+        ${hookRows || '<div style="padding:8px 0;color:var(--dim);font-size:12px">No hooks configured.</div>'}
+      </div>
+    </div>
+    <div class="code"><span class="cc">// .claude/settings.json — ${escHtml(biz.name)}</span>
+{
+  <span class="ck">"allowManagedHooksOnly"</span>: <span class="cv">true</span>,
+  <span class="ck">"hooks"</span>: {
+${biz.hooks.filter(h=>h.enabled).map(h => `    <span class="ck">"${h.event}"</span>: [{ <span class="ck">"type"</span>: <span class="cs">"command"</span>, <span class="ck">"enabled"</span>: <span class="cv">true</span> }]`).join(',\n') || '    <span class="cc">// no hooks enabled</span>'}
+  }
+}</div>`;
+}
+
+// ── Run Panel ────────────────────────────────────────────────────────
+function renderRunPanel() {
+  const biz = getBiz(state.selectedBiz);
+  const repoId = state.selectedRepo;
+  const repo = repoId ? biz.repos.find(r => r.id === repoId) : null;
+  const targetName = repo ? `${biz.id}/${repo.name}` : biz.name;
+
+  document.getElementById('panel-run').innerHTML = `
+    <p style="font-size:12px;color:var(--muted);margin-bottom:14px">
+      Simulate launching a Claude Code session for <strong>${escHtml(targetName)}</strong>.
+      This shows the context Claude would receive at session start.
+    </p>
+    <div class="terminal">
+      <div class="terminal-bar">
+        <div class="term-dot" style="background:#f78166"></div>
+        <div class="term-dot" style="background:#d2a679"></div>
+        <div class="term-dot" style="background:#7ee787"></div>
+        <span style="margin-left:6px">claude-code — ${escHtml(targetName)}</span>
+      </div>
+      <div class="terminal-body" id="term-body">
+        <span class="t-comment"># Ready to launch. Click "Run Session" to simulate startup.</span>
+      </div>
+    </div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap">
+      <button class="btn btn-primary" onclick="runSimulation('${biz.id}','${repoId||''}')">▶ Run Session</button>
+      <button class="btn" onclick="clearTerminal()">Clear</button>
+      ${repo ? `<button class="btn" onclick="toggleSessionStatus('${biz.id}','${repoId}')">
+        ${repo.status === 'running' ? '⏸ Pause Session' : '▶ Resume Session'}
+      </button>` : ''}
+    </div>`;
+}
+
+// ── Session Monitor ──────────────────────────────────────────────────
+function renderSessionPanel() {
+  let html = `
+    <div class="info-box">
+      All Claude Code sessions across every business. Sessions are isolated via <code>CLAUDE_CONFIG_DIR</code>.
+    </div>`;
+  const byBiz = {};
+  state.sessions.forEach(s => {
+    if (!byBiz[s.bizId]) byBiz[s.bizId] = [];
+    byBiz[s.bizId].push(s);
+  });
+  Object.entries(byBiz).forEach(([bizId, sessions]) => {
+    const biz = getBiz(bizId);
+    html += `<div style="margin-bottom:8px;font-size:11px;font-weight:700;color:var(--muted);padding:4px 0;border-bottom:1px solid var(--surface2)">${biz.name}</div>`;
+    sessions.forEach(s => {
+      html += `<div class="rule-block" style="margin-bottom:8px">
+        <div class="rule-block-head" style="cursor:default">
+          <span class="dot" style="background:${s.color}"></span>
+          <strong>${escHtml(s.bizId)}/${escHtml(s.repoName)}</strong>
+          <span class="sc-status ${s.status}" style="margin-left:8px">${s.status === 'running' ? '● running' : s.status}</span>
+          <span class="rb-src">${escHtml(s.branch)}</span>
+        </div>
+        <div class="rule-body" style="padding:10px 12px">
+          <div style="font-size:12px;color:var(--muted);margin-bottom:8px">${escHtml(s.task)}</div>
+          <div style="display:flex;gap:7px">
+            <button class="btn btn-sm" onclick="switchTab(document.querySelector('.tab'),'run');selectBiz('${s.bizId}','${s.repoId}');setTimeout(()=>runSimulation('${s.bizId}','${s.repoId}'),100)">▶ Open Terminal</button>
+            <button class="btn btn-sm" onclick="toggleSessionStatus('${s.bizId}','${s.repoId}')">${s.status === 'running' ? '⏸ Pause' : '▶ Resume'}</button>
+            <button class="btn btn-sm btn-danger" onclick="deleteSession('${s.bizId}','${s.repoId}')">✕ Stop</button>
+          </div>
+        </div>
+      </div>`;
+    });
+  });
+  document.getElementById('panel-merged').innerHTML = html;
+}
+
+// ── Right panel ──────────────────────────────────────────────────────
+function renderRight() {
+  // Sessions
+  const list = document.getElementById('session-list');
+  list.innerHTML = state.sessions.map(s => `
+    <div class="session-card ${state.selectedRepo === s.repoId ? 'active-biz' : ''}" onclick="selectBiz('${s.bizId}','${s.repoId}')">
+      <div class="sc-top">
+        <span class="dot" style="background:${s.color}"></span>
+        <span class="sc-name">${s.bizId}/${s.repoName}</span>
+        <span class="sc-status ${s.status}">${s.status === 'running' ? '● running' : s.status}</span>
+      </div>
+      <div class="sc-meta">${escHtml(s.task)}</div>
+      <div class="sc-actions">
+        <button class="btn btn-sm" onclick="event.stopPropagation();toggleSessionStatus('${s.bizId}','${s.repoId}')">
+          ${s.status === 'running' ? '⏸' : '▶'}
+        </button>
+        <button class="btn btn-sm btn-danger" onclick="event.stopPropagation();deleteSession('${s.bizId}','${s.repoId}')">✕</button>
+      </div>
+    </div>`).join('');
+
+  // Goals
+  const goals = document.getElementById('goal-list');
+  goals.innerHTML = state.businesses.map(b => `
+    <div class="goal-item" onclick="openGoalEdit('${b.id}')">
+      <div class="goal-top">
+        <span class="goal-name">${escHtml(b.name)}</span>
+        <span class="goal-pct">${b.progress}%</span>
+      </div>
+      <div class="progress-bar">
+        <div class="progress-fill" style="width:${b.progress}%;background:${b.color}"></div>
+      </div>
+    </div>`).join('');
+
+  // Inherit map
+  if (state.selectedBiz && state.selectedBiz !== 'global' && state.selectedBiz !== 'sessions') {
+    const biz = getBiz(state.selectedBiz);
+    const repoId = state.selectedRepo;
+    const projRules = repoId ? (biz.projectRules[repoId] || []) : [];
+    document.getElementById('inherit-map').innerHTML = `
+      <div class="inherit-row"><span class="dot dot-g"></span><span style="color:var(--muted);font-size:11px">~/.claude/CLAUDE.md</span><span class="count" style="margin-left:auto">${state.globalRules.length}</span></div>
+      <div class="inherit-arrow">↓</div>
+      <div class="inherit-row"><span class="dot" style="background:${biz.color}"></span><span style="color:var(--muted);font-size:11px">${biz.id}/CLAUDE.md</span><span class="count" style="margin-left:auto">${biz.orgRules.length}</span></div>
+      <div class="inherit-arrow">↓</div>
+      <div class="inherit-row"><span class="dot dot-o"></span><span style="color:var(--muted);font-size:11px">team/CLAUDE.md</span><span class="count" style="margin-left:auto">${biz.teamRules.length}</span></div>
+      ${repoId ? `<div class="inherit-arrow">↓</div><div class="inherit-row"><span class="dot dot-p"></span><span style="color:var(--muted);font-size:11px">./CLAUDE.md</span><span class="count" style="margin-left:auto">${projRules.length}</span></div>` : ''}`;
+  }
+}
+
+function highlightSession() {
+  document.querySelectorAll('.session-card').forEach(el => el.classList.remove('active-biz'));
+  if (state.selectedRepo) {
+    document.querySelectorAll('.session-card').forEach(el => {
+      if (el.textContent.includes(state.selectedRepo.replace(state.selectedBiz+'-',state.selectedBiz+'/'))) el.classList.add('active-biz');
     });
   }
+}
 
-  function toggleBlock(header) {
-    const body = header.nextElementSibling;
-    const arrow = header.querySelector('span:last-child');
-    if (body.style.display === 'none') {
-      body.style.display = '';
-      arrow.textContent = '▾';
-    } else {
-      body.style.display = 'none';
-      arrow.textContent = '▸';
+function updateStats() {
+  const running = state.sessions.filter(s => s.status === 'running').length;
+  document.getElementById('stat-run').textContent = running;
+  document.getElementById('stat-biz').textContent = state.businesses.length;
+  document.getElementById('stat-repos').textContent = state.sessions.length;
+  const totalRules = state.globalRules.length + state.businesses.reduce((a, b) => a + b.orgRules.length + b.teamRules.length + Object.values(b.projectRules).reduce((x, y) => x + y.length, 0), 0);
+  document.getElementById('stat-rules').textContent = totalRules;
+  document.getElementById('running-pill').textContent = `● ${running} running`;
+  document.getElementById('biz-pill').textContent = `${state.businesses.length} businesses`;
+}
+
+// ── Terminal Simulation ──────────────────────────────────────────────
+let simTimer = null;
+function runSimulation(bizId, repoId) {
+  switchTabById('run');
+  if (state.selectedBiz !== bizId || state.selectedRepo !== repoId) selectBiz(bizId, repoId);
+  setTimeout(() => {
+    const biz = getBiz(bizId);
+    const repo = biz.repos.find(r => r.id === repoId);
+    const lines = [
+      { t: 0,   html: `<span class="t-prompt">$</span> <span class="t-cmd">CLAUDE_CONFIG_DIR=~/.claude-${bizId} claude</span>` },
+      { t: 400, html: `<span class="t-loading">⟳ Loading configuration...</span>` },
+      { t: 900, html: `<span class="t-success">✓</span> <span class="t-path">~/.claude/CLAUDE.md</span> loaded (${state.globalRules.length} rules)` },
+      { t: 1200, html: `<span class="t-success">✓</span> <span class="t-path">~/clients/${bizId}/CLAUDE.md</span> loaded (${biz.orgRules.length} rules)` },
+      { t: 1500, html: `<span class="t-success">✓</span> <span class="t-path">~/clients/${bizId}/team/CLAUDE.md</span> loaded (${biz.teamRules.length} rules)` },
+      { t: 1800, html: `<span class="t-success">✓</span> <span class="t-path">./CLAUDE.md</span> loaded (${(biz.projectRules[repoId]||[]).length} rules)` },
+      { t: 2100, html: `<span class="t-success">✓</span> Hooks configured: ${biz.hooks.filter(h=>h.enabled).length} active` },
+      { t: 2400, html: `` },
+      { t: 2500, html: `<span class="t-comment"># Effective context loaded — ${state.globalRules.length + biz.orgRules.length + biz.teamRules.length + (biz.projectRules[repoId]||[]).length} total rules</span>` },
+      { t: 2700, html: `<span class="t-comment"># Business: ${biz.name} | Repo: ${bizId}/${repo.name} | Branch: ${repo.branch}</span>` },
+      { t: 2900, html: `<span class="t-comment"># Goal: ${biz.orgRules[0]?.val?.substring(0,60) || 'N/A'}...</span>` },
+      { t: 3200, html: `` },
+      { t: 3300, html: `<span class="t-success">✓ Session ready.</span>` },
+      { t: 3600, html: `<span class="t-prompt">claude ></span> <span class="blink">█</span>` },
+    ];
+    const body = document.getElementById('term-body');
+    if (!body) return;
+    body.innerHTML = '';
+    lines.forEach(({ t, html }) => {
+      setTimeout(() => {
+        const body = document.getElementById('term-body');
+        if (!body) return;
+        const line = document.createElement('div');
+        line.innerHTML = html || '&nbsp;';
+        body.appendChild(line);
+        body.scrollTop = body.scrollHeight;
+      }, t);
+    });
+    // Update session status to running
+    const repoObj = biz.repos.find(r => r.id === repoId);
+    if (repoObj && repoObj.status !== 'running') {
+      repoObj.status = 'running';
+      rebuildSessions(); renderRight(); updateStats();
     }
+    toast('Session launched: ' + bizId + '/' + repo.name, 'success');
+  }, 50);
+}
+
+function clearTerminal() {
+  const body = document.getElementById('term-body');
+  if (body) body.innerHTML = '<span class="t-comment"># Terminal cleared.</span>';
+}
+
+function switchTabById(id) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => { if (t.getAttribute('onclick')?.includes("'"+id+"'")) t.classList.add('active'); });
+  ['merged','source','hooks','run'].forEach(p => {
+    const el = document.getElementById('panel-' + p);
+    if (el) el.style.display = p === id ? '' : 'none';
+  });
+  state.currentTab = id;
+}
+
+// ── Tab switch ───────────────────────────────────────────────────────
+function switchTab(el, panel) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  ['merged','source','hooks','run'].forEach(p => {
+    document.getElementById('panel-' + p).style.display = p === panel ? '' : 'none';
+  });
+  state.currentTab = panel;
+}
+
+function toggleBlock(head) {
+  const body = head.nextElementSibling;
+  const ch = head.querySelector('.rb-chevron');
+  const hidden = body.style.display === 'none';
+  body.style.display = hidden ? '' : 'none';
+  if (ch) ch.textContent = hidden ? '▾' : '▸';
+}
+
+// ── Rules CRUD ───────────────────────────────────────────────────────
+function getRuleSet(level, bizId, repoId) {
+  if (level === 'global') return state.globalRules;
+  const biz = getBiz(bizId);
+  if (level === 'org') return biz.orgRules;
+  if (level === 'team') return biz.teamRules;
+  if (level === 'project') return biz.projectRules[repoId] || (biz.projectRules[repoId] = []);
+}
+
+function openAddRule(level, bizId, repoId) {
+  state.editingRule = { id: null, level, bizId: bizId||'', repoId: repoId||'' };
+  document.getElementById('editRule-title').textContent = 'Add Rule';
+  document.getElementById('er-key').value = '';
+  document.getElementById('er-val').value = '';
+  document.getElementById('er-level').value = level;
+  openModal('editRule');
+}
+
+function openEditRule(id, level, bizId, repoId) {
+  const rules = getRuleSet(level, bizId || null, repoId || null);
+  const rule = rules.find(r => r.id === id);
+  if (!rule) return;
+  state.editingRule = { id, level, bizId, repoId };
+  document.getElementById('editRule-title').textContent = 'Edit Rule';
+  document.getElementById('er-key').value = rule.key;
+  document.getElementById('er-val').value = rule.val;
+  document.getElementById('er-level').value = level;
+  openModal('editRule');
+}
+
+function saveRule() {
+  const { id, level, bizId, repoId } = state.editingRule;
+  const key = document.getElementById('er-key').value.trim();
+  const val = document.getElementById('er-val').value.trim();
+  if (!key || !val) { toast('Key and content are required.', 'info'); return; }
+
+  const rules = getRuleSet(level, bizId || null, repoId || null);
+  if (id) {
+    const rule = rules.find(r => r.id === id);
+    if (rule) { rule.key = key; rule.val = val; }
+    toast('Rule updated.', 'success');
+  } else {
+    rules.push({ id: 'r' + Date.now(), key, val, level });
+    toast('Rule added.', 'success');
   }
+  closeModal('editRule');
+  refreshPanels();
+}
+
+function deleteRule(id, level, bizId, repoId) {
+  const rules = getRuleSet(level, bizId || null, repoId || null);
+  const idx = rules.findIndex(r => r.id === id);
+  if (idx >= 0) rules.splice(idx, 1);
+  toast('Rule deleted.', 'info');
+  refreshPanels();
+}
+
+function refreshPanels() {
+  if (state.selectedBiz === 'global') { renderGlobalPanel(); }
+  else if (state.selectedBiz && state.selectedBiz !== 'sessions') {
+    renderMergedPanel(); renderSourcePanel(); renderHooksPanel();
+  }
+  renderRight(); updateStats();
+  const countEl = document.getElementById('cnt-' + state.selectedBiz);
+  if (countEl && state.selectedBiz !== 'global' && state.selectedBiz !== 'sessions') {
+    const biz = getBiz(state.selectedBiz);
+    if (biz) countEl.textContent = biz.orgRules.length + biz.teamRules.length;
+  }
+}
+
+// ── Hooks ────────────────────────────────────────────────────────────
+function toggleHook(bizId, idx, enabled) {
+  getBiz(bizId).hooks[idx].enabled = enabled;
+  toast(enabled ? 'Hook enabled.' : 'Hook disabled.', enabled ? 'success' : 'info');
+  renderHooksPanel();
+}
+
+// ── Sessions ─────────────────────────────────────────────────────────
+function toggleSessionStatus(bizId, repoId) {
+  const biz = getBiz(bizId);
+  const repo = biz.repos.find(r => r.id === repoId);
+  if (!repo) return;
+  repo.status = repo.status === 'running' ? 'paused' : 'running';
+  rebuildSessions(); renderRight(); updateStats(); refreshPanels();
+  toast(`Session ${repo.status === 'running' ? 'resumed' : 'paused'}: ${bizId}/${repo.name}`, 'info');
+}
+
+function launchSession(bizId, repoId) {
+  switchTabById('run');
+  setTimeout(() => runSimulation(bizId, repoId), 100);
+}
+
+function deleteSession(bizId, repoId) {
+  const biz = getBiz(bizId);
+  biz.repos = biz.repos.filter(r => r.id !== repoId);
+  delete biz.projectRules[repoId];
+  rebuildSessions(); renderSidebar(); renderRight(); updateStats();
+  if (state.selectedRepo === repoId) selectBiz(bizId);
+  toast('Session removed.', 'info');
+}
+
+// ── Business CRUD ────────────────────────────────────────────────────
+function deleteBiz(bizId) {
+  state.businesses = state.businesses.filter(b => b.id !== bizId);
+  rebuildSessions(); renderSidebar(); renderRight(); updateStats();
+  if (state.selectedBiz === bizId) {
+    state.selectedBiz = null; state.selectedRepo = null;
+    document.getElementById('main-title').textContent = 'Select a business';
+    document.getElementById('main-sub').textContent = 'Choose a business or project from the sidebar';
+    document.getElementById('panel-merged').innerHTML = '<div style="color:var(--muted);padding:20px 0">Select a business from the sidebar.</div>';
+  }
+  toast('Business deleted.', 'info');
+}
+
+function addRepo(bizId) {
+  const name = prompt('Repo name (e.g. "api-service"):');
+  if (!name) return;
+  const biz = getBiz(bizId);
+  const id = bizId + '-' + name.replace(/\W/g, '-');
+  biz.repos.push({ id, name, status: 'idle', task: 'No active task', branch: 'main' });
+  biz.projectRules[id] = [];
+  rebuildSessions(); renderSidebar(); renderRight(); updateStats();
+  toast(`Repo "${name}" added to ${biz.name}.`, 'success');
+}
+
+// ── New Business Wizard ──────────────────────────────────────────────
+function nbStep(dir) {
+  const next = state.nbStep + dir;
+  if (next < 1 || next > 3) {
+    if (next > 3) createNewBusiness();
+    return;
+  }
+  ['step1','step2','step3'].forEach((id, i) => {
+    document.getElementById(id).style.display = i + 1 === next ? '' : 'none';
+  });
+  ['step1-pill','step2-pill','step3-pill'].forEach((id, i) => {
+    const el = document.getElementById(id);
+    el.className = 'step-pill' + (i + 1 < next ? ' done' : i + 1 === next ? ' active' : '');
+  });
+  document.getElementById('nb-back').style.display = next > 1 ? '' : 'none';
+  document.getElementById('nb-next').textContent = next === 3 ? '✓ Create Business' : 'Next →';
+  state.nbStep = next;
+}
+
+function pickColor(el, color) {
+  document.querySelectorAll('.color-opt').forEach(e => e.classList.remove('sel'));
+  el.classList.add('sel');
+  state.nbColor = color;
+}
+
+function createNewBusiness() {
+  const name = document.getElementById('nb-name').value.trim();
+  const id = document.getElementById('nb-id').value.trim().replace(/\W/g,'') || name.toLowerCase().replace(/\W/g,'-');
+  if (!name || !id) { toast('Business name and ID are required.', 'info'); return; }
+  if (state.businesses.find(b => b.id === id)) { toast('Business ID already exists.', 'info'); return; }
+
+  const repoName = document.getElementById('nb-repo').value.trim() || 'webapp';
+  const repoId = id + '-' + repoName;
+  const goal = document.getElementById('nb-goal').value.trim();
+  const audience = document.getElementById('nb-audience').value.trim();
+  const arch = document.getElementById('nb-arch').value.trim();
+  const backend = document.getElementById('nb-backend').value.trim();
+  const frontend = document.getElementById('nb-frontend').value.trim();
+  const testing = document.getElementById('nb-testing').value.trim();
+
+  const orgRules = [];
+  if (goal) orgRules.push({ id: 'nr1' + Date.now(), key: 'Primary goal', val: goal, level: 'org' });
+  if (audience) orgRules.push({ id: 'nr2' + Date.now(), key: 'Audience', val: audience, level: 'org' });
+  if (arch) arch.split('\n').filter(Boolean).forEach((a, i) => orgRules.push({ id: 'nr3'+Date.now()+i, key: 'Architecture', val: a, level: 'org' }));
+
+  const teamRules = [];
+  if (backend) teamRules.push({ id: 'nt1' + Date.now(), key: 'Backend', val: backend, level: 'team' });
+  if (frontend) teamRules.push({ id: 'nt2' + Date.now(), key: 'Frontend', val: frontend, level: 'team' });
+  if (testing) teamRules.push({ id: 'nt3' + Date.now(), key: 'Testing', val: testing, level: 'team' });
+
+  state.businesses.push({
+    id, name, color: state.nbColor, domain: document.getElementById('nb-domain').value.trim() || 'General',
+    repos: [{ id: repoId, name: repoName, status: 'idle', task: 'No active task', branch: 'main' }],
+    orgRules, teamRules,
+    projectRules: { [repoId]: [] },
+    hooks: [],
+    progress: 0,
+  });
+
+  closeModal('newBiz');
+  rebuildSessions(); renderSidebar(); renderRight(); updateStats();
+  selectBiz(id, repoId);
+  toast(`Business "${name}" created!`, 'success');
+
+  // reset wizard
+  state.nbStep = 1;
+  ['nb-name','nb-id','nb-domain','nb-goal','nb-audience','nb-arch','nb-backend','nb-frontend','nb-testing','nb-repo'].forEach(id => {
+    const el = document.getElementById(id); if (el) el.value = '';
+  });
+  nbStep(0);
+}
+
+// ── Goal Edit ────────────────────────────────────────────────────────
+function openGoalEdit(bizId) {
+  const biz = getBiz(bizId);
+  state.editingGoal = bizId;
+  document.getElementById('goal-modal-name').textContent = biz.name + ' — Goal Progress';
+  document.getElementById('goal-slider').value = biz.progress;
+  document.getElementById('goal-slider-val').textContent = biz.progress + '%';
+  openModal('goal');
+}
+
+function saveGoal() {
+  const biz = getBiz(state.editingGoal);
+  biz.progress = parseInt(document.getElementById('goal-slider').value);
+  closeModal('goal');
+  renderRight();
+  toast('Progress updated.', 'success');
+}
+
+// ── Modals ───────────────────────────────────────────────────────────
+function openModal(id) {
+  document.getElementById('modal-' + id).classList.add('show');
+}
+function closeModal(id) {
+  document.getElementById('modal-' + id).classList.remove('show');
+}
+function closeOnBg(e, id) {
+  if (e.target === document.getElementById('modal-' + id)) closeModal(id);
+}
+
+// ── Toast ─────────────────────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  t.innerHTML = `<span>${type === 'success' ? '✓' : 'ℹ'}</span> ${escHtml(msg)}`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.animation = 'fadeOut .3s forwards'; setTimeout(() => t.remove(), 300); }, 2500);
+}
+
+// ── Util ─────────────────────────────────────────────────────────────
+function escHtml(s) {
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ── Boot ─────────────────────────────────────────────────────────────
+init();
 </script>
 </body>
 </html>
