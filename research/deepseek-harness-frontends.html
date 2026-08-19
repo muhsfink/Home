@@ -1,0 +1,659 @@
+<title>DeepSeek Harness Frontends</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700;12..96,800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&family=JetBrains+Mono:wght@400;600&display=swap">
+
+<style>
+  :root {
+    --paper:      #EDF1F0;
+    --surface:    #FAFCFB;
+    --surface-2:  #E3EAE8;
+    --ink:        #14252C;
+    --ink-soft:   #4C636B;
+    --rule:       #C6D5D3;
+    --accent:     #0B6E6A;
+    --accent-ink: #08514E;
+    --accent-wash:#D9EAE7;
+    --warn:       #9E4F17;
+    --warn-wash:  #F2E3D5;
+    --good:       #2E6B50;
+
+    --f-display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
+    --f-body:    "Newsreader", Georgia, "Times New Roman", serif;
+    --f-mono:    "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+
+    --measure: 66ch;
+    --pad: clamp(1.25rem, 4vw, 3.5rem);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0C1618;
+      --surface:    #131F23;
+      --surface-2:  #1A282D;
+      --ink:        #DDE8E6;
+      --ink-soft:   #8CA5A6;
+      --rule:       #26383C;
+      --accent:     #4FC9BD;
+      --accent-ink: #7BDBD1;
+      --accent-wash:#10312F;
+      --warn:       #D9924D;
+      --warn-wash:  #2C2118;
+      --good:       #6FBF95;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0C1618;
+    --surface:    #131F23;
+    --surface-2:  #1A282D;
+    --ink:        #DDE8E6;
+    --ink-soft:   #8CA5A6;
+    --rule:       #26383C;
+    --accent:     #4FC9BD;
+    --accent-ink: #7BDBD1;
+    --accent-wash:#10312F;
+    --warn:       #D9924D;
+    --warn-wash:  #2C2118;
+    --good:       #6FBF95;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--f-body);
+    font-size: 1.0625rem;
+    line-height: 1.62;
+    margin: 0;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 78rem;
+    margin: 0 auto;
+    padding: var(--pad);
+    display: flex;
+    flex-direction: column;
+    gap: clamp(2.75rem, 6vw, 4.5rem);
+  }
+
+  .col { max-width: var(--measure); }
+
+  h1, h2, h3 {
+    font-family: var(--f-display);
+    text-wrap: balance;
+    margin: 0;
+    line-height: 1.08;
+    letter-spacing: -0.018em;
+  }
+
+  h1 { font-size: clamp(2.4rem, 6.5vw, 4rem); font-weight: 800; }
+  h2 { font-size: clamp(1.55rem, 3.2vw, 2.1rem); font-weight: 700; }
+  h3 { font-size: 1.1rem; font-weight: 700; letter-spacing: -0.005em; }
+
+  p { margin: 0; }
+
+  .eyebrow {
+    font-family: var(--f-mono);
+    font-size: 0.7rem;
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  a { color: var(--accent-ink); text-decoration-thickness: 1px; text-underline-offset: 2px; }
+  a:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  code {
+    font-family: var(--f-mono);
+    font-size: 0.86em;
+    background: var(--surface-2);
+    padding: 0.12em 0.36em;
+    border-radius: 3px;
+  }
+
+  /* ---- masthead ---- */
+
+  header.masthead {
+    display: flex;
+    flex-direction: column;
+    gap: 1.25rem;
+    padding-bottom: 2rem;
+    border-bottom: 2px solid var(--ink);
+  }
+
+  .lede {
+    font-size: clamp(1.1rem, 2vw, 1.3rem);
+    color: var(--ink-soft);
+    max-width: 52ch;
+  }
+
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    font-family: var(--f-mono);
+    font-size: 0.72rem;
+    letter-spacing: 0.06em;
+    color: var(--ink-soft);
+    text-transform: uppercase;
+  }
+
+  /* ---- generic section ---- */
+
+  section { display: flex; flex-direction: column; gap: 1.5rem; }
+  .stack { display: flex; flex-direction: column; gap: 1rem; }
+
+  /* ---- callout ---- */
+
+  .callout {
+    background: var(--warn-wash);
+    border-left: 3px solid var(--warn);
+    padding: 1.1rem 1.35rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.6rem;
+    max-width: var(--measure);
+  }
+  .callout .eyebrow { color: var(--warn); }
+
+  .callout.accent { background: var(--accent-wash); border-left-color: var(--accent); }
+  .callout.accent .eyebrow { color: var(--accent-ink); }
+
+  /* ---- stack diagram ---- */
+
+  .layers {
+    display: flex;
+    flex-direction: column;
+    gap: 0.4rem;
+    max-width: 46rem;
+  }
+
+  .layer {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1rem 1.25rem;
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: 0.35rem 1.25rem;
+    align-items: baseline;
+  }
+  @media (max-width: 34rem) {
+    .layer { grid-template-columns: 1fr; }
+  }
+
+  .layer .tier {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+  .layer .what { font-family: var(--f-display); font-weight: 700; font-size: 1rem; }
+  .layer .who {
+    grid-column: 2;
+    font-size: 0.92rem;
+    color: var(--ink-soft);
+  }
+  @media (max-width: 34rem) { .layer .who { grid-column: 1; } }
+
+  .layer.you { border-color: var(--accent); border-width: 2px; background: var(--accent-wash); }
+
+  .joint {
+    font-family: var(--f-mono);
+    font-size: 0.68rem;
+    color: var(--ink-soft);
+    letter-spacing: 0.06em;
+    padding-left: 1.25rem;
+  }
+
+  /* ---- option cards ---- */
+
+  .options { display: flex; flex-direction: column; gap: 1rem; }
+
+  .opt {
+    background: var(--surface);
+    border: 1px solid var(--rule);
+    padding: 1.35rem 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 0.85rem;
+  }
+
+  .opt-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.6rem 0.9rem;
+    justify-content: space-between;
+  }
+
+  .opt-title { display: flex; flex-direction: column; gap: 0.2rem; }
+  .opt-title .src {
+    font-family: var(--f-mono);
+    font-size: 0.74rem;
+    color: var(--ink-soft);
+    word-break: break-all;
+  }
+
+  .chip {
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    padding: 0.3rem 0.6rem;
+    border: 1px solid currentColor;
+    border-radius: 999px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .chip.pick   { color: var(--good); background: color-mix(in srgb, var(--good) 10%, transparent); }
+  .chip.solid  { color: var(--accent-ink); background: var(--accent-wash); }
+  .chip.maybe  { color: var(--ink-soft); }
+  .chip.myth   { color: var(--warn); background: var(--warn-wash); }
+
+  .opt p { max-width: var(--measure); }
+
+  .verdict {
+    font-size: 0.95rem;
+    border-top: 1px solid var(--rule);
+    padding-top: 0.75rem;
+    color: var(--ink-soft);
+  }
+  .verdict b { color: var(--ink); font-family: var(--f-display); font-weight: 700; }
+
+  /* ---- table ---- */
+
+  .table-scroll { overflow-x: auto; border: 1px solid var(--rule); background: var(--surface); }
+
+  table {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 48rem;
+    font-size: 0.9rem;
+    font-variant-numeric: tabular-nums;
+  }
+  th, td { text-align: left; padding: 0.7rem 0.9rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  thead th {
+    font-family: var(--f-mono);
+    font-size: 0.66rem;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--ink-soft);
+    background: var(--surface-2);
+    white-space: nowrap;
+  }
+  tbody th { font-family: var(--f-display); font-weight: 700; font-size: 0.95rem; white-space: nowrap; }
+  tbody tr:last-child th, tbody tr:last-child td { border-bottom: none; }
+  .y { color: var(--good); font-weight: 600; }
+  .n { color: var(--warn); }
+
+  /* ---- steps (genuinely sequential) ---- */
+
+  ol.steps { list-style: none; counter-reset: s; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 1.25rem; max-width: 52rem; }
+  ol.steps > li {
+    counter-increment: s;
+    display: grid;
+    grid-template-columns: 2.25rem 1fr;
+    gap: 0.4rem 0.9rem;
+  }
+  ol.steps > li::before {
+    content: counter(s, decimal-leading-zero);
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--accent);
+    padding-top: 0.22rem;
+  }
+  ol.steps h3 { margin: 0; }
+  ol.steps .body { grid-column: 2; display: flex; flex-direction: column; gap: 0.6rem; }
+
+  pre {
+    margin: 0;
+    background: var(--surface-2);
+    border: 1px solid var(--rule);
+    padding: 0.85rem 1rem;
+    overflow-x: auto;
+    font-family: var(--f-mono);
+    font-size: 0.8rem;
+    line-height: 1.6;
+  }
+  pre code { background: none; padding: 0; font-size: inherit; }
+
+  ul.plain { margin: 0; padding-left: 1.15rem; display: flex; flex-direction: column; gap: 0.5rem; max-width: var(--measure); }
+
+  /* ---- sources ---- */
+
+  footer.sources { border-top: 2px solid var(--ink); padding-top: 1.75rem; display: flex; flex-direction: column; gap: 1rem; }
+  .src-list { display: grid; grid-template-columns: repeat(auto-fill, minmax(19rem, 1fr)); gap: 0.55rem 2rem; font-size: 0.87rem; }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <p class="eyebrow">Research report &middot; local agent stack</p>
+    <h1>Running dsh without your own app</h1>
+    <p class="lede">Every practical way to drive the DeepSeek Harness against a local model backend &mdash; and why the Unsloth app isn't the comparison you think it is.</p>
+    <div class="meta">
+      <span>19 Aug 2026</span>
+      <span>Backend: local weights</span>
+      <span>dsh: developer preview</span>
+    </div>
+  </header>
+
+  <section>
+    <p class="eyebrow">Before anything else</p>
+    <h2>The premise needs one correction</h2>
+    <div class="stack col">
+      <p>You framed this as <em>&ldquo;the DeepSeek Harness desktop app versus the new Unsloth app.&rdquo;</em> Those two things do not sit at the same layer, so they never compete. The harness is an <strong>agent runtime</strong> &mdash; it owns the loop, the tools, the sandbox, the sessions. Unsloth Desktop is a <strong>model server and trainer</strong> &mdash; it owns the weights, the inference, and an OpenAI-compatible port.</p>
+      <p>Picking between them is like picking between a car and a road. The real question &mdash; and the one this report answers &mdash; is <strong>which interface you drive the harness through</strong>, given that something else is already serving your Qwen3.8.</p>
+    </div>
+
+    <div class="layers">
+      <div class="layer">
+        <span class="tier">Layer 3</span>
+        <span class="what">Interface</span>
+        <span class="who">Web UI &middot; desktop shell &middot; TUI &middot; editor via ACP &middot; your own app</span>
+      </div>
+      <p class="joint">&darr; plugin / ACP / JSON-RPC</p>
+      <div class="layer you">
+        <span class="tier">Layer 2</span>
+        <span class="what">Agent harness &mdash; dsh</span>
+        <span class="who">Loop, tools, skills, sessions, sandbox, permissions. Everything is a plugin.</span>
+      </div>
+      <p class="joint">&darr; OpenAI-compatible HTTP</p>
+      <div class="layer">
+        <span class="tier">Layer 1</span>
+        <span class="what">Model server</span>
+        <span class="who">Unsloth Desktop &middot; Ollama &middot; llama.cpp &middot; LM Studio &middot; vLLM &mdash; serving your local Qwen3.8</span>
+      </div>
+    </div>
+
+    <div class="callout accent">
+      <p class="eyebrow">What this means for you</p>
+      <p>Unsloth Desktop isn't an alternative to a harness frontend &mdash; it's a candidate for <em>layer&nbsp;1</em>, underneath whichever frontend you choose. You can adopt it and a desktop harness shell at the same time. They are not an either/or.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">A note on scope</p>
+    <h2>I couldn't inspect your app</h2>
+    <div class="stack col">
+      <p>You mentioned the harness app we built together and said I should be able to see it. I can't: this session cloned <code>muhsfink/Home</code>, which contains a single six-byte <code>README.md</code> and one commit, and it is the only repository this session has access to. Nothing resembling that app has been pushed anywhere I can reach.</p>
+      <p>So the comparisons below are made against a <em>generic</em> custom frontend rather than against your specific one. If you push it to this repo &mdash; or tell me its stack &mdash; I can redo the head-to-head properly, especially the &ldquo;keep it or replace it&rdquo; call at the end.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">The field</p>
+    <h2>Seven ways to drive the harness</h2>
+
+    <div class="options">
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Official Web UI</h3>
+            <span class="src">npx @deepseek-ai/dsh web &rarr; 127.0.0.1:3080</span>
+          </div>
+          <span class="chip pick">Start here</span>
+        </div>
+        <p>The only interface DeepSeek itself ships in the repo. One command, no install, no build; needs Node <code>^22.19</code> or <code>&ge;24</code>. Because it is the reference implementation, it is the one that will never lag behind a breaking change during the preview &mdash; and breaking changes are explicitly promised.</p>
+        <p class="verdict"><b>Verdict:</b> the baseline every other option is judged against. Use it to confirm your local model actually works through the harness before you invest in any shell around it.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Community desktop shells</h3>
+            <span class="src">anywhere-labs/deepseek-harness-desktop &middot; HaoyueQin/&#8203;deepseek-harness-desktop &middot; dataelement/dsh-desktop</span>
+          </div>
+          <span class="chip solid">Real, but unofficial</span>
+        </div>
+        <p>This is the &ldquo;DeepSeek Harness desktop app&rdquo; you were thinking of &mdash; except there is no official one. At least three community projects wrap the same official web UI in a native shell: Windows/macOS installers, no Node prerequisite, system tray, a managed loopback port, an in-app plugin marketplace, model routing, and (announced) iOS/Android remote control of a running session. MIT-licensed, and notably they pin the upstream harness and wrap it through the plugin mechanism rather than forking it.</p>
+        <p class="verdict"><b>Verdict:</b> the best answer if what you actually want is &ldquo;an app icon, always running, no terminal.&rdquo; Treat them as third-party software &mdash; verify checksums, and expect them to trail upstream during a preview that breaks compatibility on purpose.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>ACP adapter &rarr; Zed, Backchat</h3>
+            <span class="src">@openma/deepseek-harness-acp &middot; Apache-2.0</span>
+          </div>
+          <span class="chip pick">Best ceiling</span>
+        </div>
+        <p>The most interesting option in the field, and the least obvious. It exposes the harness over the Agent Client Protocol so any ACP client drives it &mdash; Zed and Backchat named explicitly. The mapping is unusually complete: streamed text <em>and</em> reasoning, tool calls with real filesystem diffs and display terminals, <code>todo_write</code> plans as ACP plans, sandbox presets as session modes, slash commands, MCP mounts, live model catalog with reasoning-effort tuning, session history, and true cancellation. Credentials stay in the harness credential store, not in editor config.</p>
+        <p class="verdict"><b>Verdict:</b> if you write code, this beats every wrapper &mdash; the agent runs inside the editor where the files already are, instead of in a browser tab beside it. Requires Node 22.15+.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Terminal UIs</h3>
+            <span class="src">@openma/deepseek-harness-tui &middot; dsh-tui &middot; several others</span>
+          </div>
+          <span class="chip solid">Good fit</span>
+        </div>
+        <p>A crowded category &mdash; at least five independent Claude&nbsp;Code-style TUIs exist, in Ink/React and in Rust/ratatui. Installed as a harness profile plugin (<code>dsh plugin --profile tui add &hellip;</code>) or wired straight to the SDK's JSON-RPC runtime. Streamed markdown, structured tool cards, live token/TPS gauges, a context-usage bar, session rollback.</p>
+        <p class="verdict"><b>Verdict:</b> the context-usage and TPS readouts matter more than they sound on a local model, where you are the one paying for every token in latency. Pick one and expect churn.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Ollama launcher</h3>
+            <span class="src">ollama launch dsh</span>
+          </div>
+          <span class="chip maybe">Convenient, narrow</span>
+        </div>
+        <p>Ollama ships a first-party integration doc: one command launches the harness with a chosen model, settings persist in <code>~/.ollama/launch/dsh/settings.yaml</code>, extra harness args pass after <code>--</code>. Dependencies are managed for you. The caveat in Ollama's own docs is that the bundled web-search tool wants Ollama cloud access and a tool-capable model.</p>
+        <p class="verdict"><b>Verdict:</b> the shortest path from zero to a local-model harness session &mdash; if Ollama is already your server. It's a launcher, not a frontend; you still land in the same web UI.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Unsloth Desktop</h3>
+            <span class="src">unsloth.ai/docs/desktop &middot; open source &middot; Mac / Windows / Linux / WSL</span>
+          </div>
+          <span class="chip myth">Layer 1, not layer 3</span>
+        </div>
+        <p>Launched 11 Aug 2026. Runs and <em>trains</em> models locally in one GUI &mdash; GGUF and MLX, plus diffusion, audio and vision &mdash; with day-zero Qwen3.8 support, LoRA and full fine-tuning at roughly 2&times; speed and 70% less VRAM, and remote serving over <code>-H 0.0.0.0</code> or a Cloudflare HTTPS tunnel. It serves an OpenAI-compatible API (<code>unsloth run</code>) and explicitly supports pointing external coding agents at it (<code>unsloth start</code>).</p>
+        <p>One feature deserves your attention more than the rest: <strong>self-healing tool calls that detect, repair and retry failures automatically</strong>, claimed at 50% more accurate. That is aimed squarely at the failure mode that decides whether a small local model is usable in an agent loop at all.</p>
+        <p class="verdict"><b>Verdict:</b> adopt it &mdash; as the thing serving your model to the harness, not as a replacement for a harness frontend. Its own chat UI is a bonus, not the point.</p>
+      </article>
+
+      <article class="opt">
+        <div class="opt-head">
+          <div class="opt-title">
+            <h3>Headless &amp; SDK</h3>
+            <span class="src">dsh --profile headless &quot;&hellip;&quot; &middot; pip install deepseek-harness-sdk</span>
+          </div>
+          <span class="chip maybe">For automation</span>
+        </div>
+        <p>A one-shot headless invocation for scripted tasks, plus a Python SDK for embedding the harness in pipelines with no UI at all. This is also the seam your own app would sit on.</p>
+        <p class="verdict"><b>Verdict:</b> not a daily driver, but the right layer for anything recurring &mdash; and worth knowing about before you write UI code you don't need.</p>
+      </article>
+
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">At a glance</p>
+    <h2>How they compare</h2>
+    <div class="table-scroll">
+      <table>
+        <thead>
+          <tr>
+            <th>Option</th>
+            <th>Native app</th>
+            <th>Local model</th>
+            <th>Official</th>
+            <th>Setup cost</th>
+            <th>Breaks on preview churn</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <th>Official Web UI</th>
+            <td class="n">No &mdash; browser</td>
+            <td class="y">Yes</td>
+            <td class="y">Yes</td>
+            <td>One command</td>
+            <td>Never</td>
+          </tr>
+          <tr>
+            <th>Desktop shells</th>
+            <td class="y">Yes</td>
+            <td class="y">Yes</td>
+            <td class="n">Community</td>
+            <td>Installer</td>
+            <td>Likely, lags upstream</td>
+          </tr>
+          <tr>
+            <th>ACP &rarr; Zed</th>
+            <td class="y">Yes &mdash; editor</td>
+            <td class="y">Yes</td>
+            <td class="n">Community</td>
+            <td>Plugin + editor config</td>
+            <td>Possible</td>
+          </tr>
+          <tr>
+            <th>Terminal UIs</th>
+            <td class="n">Terminal</td>
+            <td class="y">Yes</td>
+            <td class="n">Community</td>
+            <td>Plugin add</td>
+            <td>Possible</td>
+          </tr>
+          <tr>
+            <th>Ollama launcher</th>
+            <td class="n">No &mdash; browser</td>
+            <td class="y">Yes</td>
+            <td>Ollama-side</td>
+            <td>One command</td>
+            <td>Low</td>
+          </tr>
+          <tr>
+            <th>Unsloth Desktop</th>
+            <td class="y">Yes</td>
+            <td class="y">It <em>is</em> the model</td>
+            <td class="y">Yes (Unsloth)</td>
+            <td>Installer</td>
+            <td>N/A &mdash; different layer</td>
+          </tr>
+          <tr>
+            <th>Your own app</th>
+            <td class="y">Yes</td>
+            <td class="y">Yes</td>
+            <td class="n">Yours</td>
+            <td>You already paid it</td>
+            <td>You maintain it</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Recommendation</p>
+    <h2>What I'd actually run</h2>
+    <div class="stack col">
+      <p><strong>Unsloth Desktop at layer 1, and either Zed-over-ACP or a community desktop shell at layer 3</strong> &mdash; chosen by whether your work is code or chat.</p>
+      <p>The reasoning is narrower than it looks. On a local model, the thing that decides whether any harness feels good is not the UI &mdash; it's whether the model emits well-formed tool calls, turn after turn, without derailing the loop. Frontends can't help you there. A serving layer with automatic detection, repair and retry of malformed tool calls can, and that is precisely what Unsloth is claiming. So spend your setup effort at layer 1 first, then pick the frontend that fits your hands.</p>
+      <p>Between the two frontends: <strong>Zed via ACP</strong> if you are editing code, because file diffs, plans and permission prompts land where the files are. A <strong>community desktop shell</strong> if you want a tray icon and a persistent session you talk to. Both, if you want &mdash; they're plugins over one runtime, not rival installs.</p>
+    </div>
+    <div class="callout accent">
+      <p class="eyebrow">On keeping your own app</p>
+      <p>A custom frontend is worth maintaining only for something none of the above gives you &mdash; a domain workflow, a bespoke tool surface, an integration with your own systems. If it is mainly a nicer chat window over the harness, the ecosystem has now overtaken it in under two weeks, and the maintenance is no longer buying you anything. I can't judge which case yours is until I can see it.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Wiring</p>
+    <h2>Pointing the harness at local weights</h2>
+    <p class="col">Three routes, in ascending order of effort. All three are frontend-agnostic &mdash; configure once and every interface above inherits it.</p>
+
+    <ol class="steps">
+      <li>
+        <div class="body">
+          <h3>Environment variable &mdash; fastest</h3>
+          <p>Point the default provider's base URL at whatever is serving your model. The harness treats it like any other backend.</p>
+          <pre><code>export DEEPSEEK_BASE_URL=http://127.0.0.1:8000/v1
+npx @deepseek-ai/dsh web</code></pre>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>Custom provider &mdash; durable</h3>
+          <p>Under <code>llm-pi-ai</code>, register a provider with <code>api: openai-completions</code>, your base URL, and at least one model ID. Reference the key via <code>apiKeyEnv</code> or <code>$DSH_HOME/.credentials.yaml</code> &mdash; local servers usually accept any placeholder. Or do it in the UI: <em>Settings &rarr; Models &rarr; add custom provider</em>.</p>
+        </div>
+      </li>
+      <li>
+        <div class="body">
+          <h3>Native Ollama plugin &mdash; nicest UX</h3>
+          <p>Adds real model discovery instead of hand-typing model IDs.</p>
+          <pre><code>dsh plugin --profile web add github:NOirBRight/dsh-llm-ollama
+dsh web</code></pre>
+        </div>
+      </li>
+    </ol>
+
+    <div class="callout">
+      <p class="eyebrow">The failure that catches everyone</p>
+      <p><code>127.0.0.1</code> resolves in the <em>harness process</em>, not in your browser. If dsh runs in Docker, WSL, or a VM while your model server runs on the host, loopback points at the wrong machine even though the server answers fine from your shell. Use the host-reachable address, not localhost.</p>
+    </div>
+  </section>
+
+  <section>
+    <p class="eyebrow">Before you commit</p>
+    <h2>Known rough edges</h2>
+    <ul class="plain">
+      <li><strong>It's a developer preview.</strong> DeepSeek states compatibility-breaking changes are expected. Anything community-built sits downstream of that.</li>
+      <li><strong>Context compaction misfires.</strong> Reports from the preview describe compaction firing too late and dropping the session. Watch the context gauge &mdash; another reason to favour a frontend that shows one.</li>
+      <li><strong>The harness is loopback-only by design.</strong> The CLI rejects <code>--host 0.0.0.0</code> outright. Remote access has to come from a shell's own remoting, a tunnel, or a container &mdash; not from the harness.</li>
+      <li><strong>&ldquo;Local&rdquo; means the runtime, not the inference.</strong> Out of the box the harness still calls a remote API. Fully offline operation only happens once you complete the wiring above.</li>
+      <li><strong>Small models strain agent loops.</strong> Long tool-call chains and large contexts are where local models degrade first. Budget for a larger quant or a larger model than you'd pick for plain chat.</li>
+    </ul>
+  </section>
+
+  <section>
+    <p class="eyebrow">Confidence</p>
+    <h2>How solid is this</h2>
+    <div class="stack col">
+      <p><strong>Verified against primary sources:</strong> the harness repo and its web-UI command, Unsloth Desktop's documented capabilities, the ACP adapter's feature mapping and licence, Ollama's integration doc, and the existence and licensing of the community desktop shells and TUIs.</p>
+      <p><strong>Reported by secondary write-ups, not confirmed first-hand:</strong> the exact custom-provider YAML keys, the compaction-drop reports, the <code>--host 0.0.0.0</code> rejection, and Unsloth's accuracy numbers, which are the vendor's own claim. Treat the config snippets as a starting shape to verify against the current build &mdash; in a preview this fast-moving, key names are the first thing to drift.</p>
+    </div>
+  </section>
+
+  <footer class="sources">
+    <p class="eyebrow">Sources</p>
+    <div class="src-list">
+      <a href="https://github.com/deepseek-ai/deepseek-harness">deepseek-ai/deepseek-harness</a>
+      <a href="https://github.com/deepseek-ai/deepseek-harness/blob/master/README.md">dsh README</a>
+      <a href="https://unsloth.ai/docs/desktop">Unsloth Desktop docs</a>
+      <a href="https://github.com/unslothai/unsloth">unslothai/unsloth</a>
+      <a href="https://github.com/openma-ai/deepseek-harness-acp">dsh-acp (ACP server)</a>
+      <a href="https://github.com/openma-ai/deepseek-harness-tui">deepseek-harness-tui</a>
+      <a href="https://github.com/dsh-tui/dsh-tui">dsh-tui</a>
+      <a href="https://github.com/anywhere-labs/deepseek-harness-desktop/blob/master/README.en.md">anywhere-labs desktop shell</a>
+      <a href="https://github.com/HaoyueQin/deepseek-harness-desktop">HaoyueQin desktop shell</a>
+      <a href="https://github.com/dataelement/dsh-desktop">dataelement/dsh-desktop</a>
+      <a href="https://docs.ollama.com/integrations/deepseek-harness">Ollama &times; DeepSeek Harness</a>
+      <a href="https://github.com/NOirBRight/dsh-llm-ollama">dsh-llm-ollama plugin</a>
+      <a href="https://github.com/deepseek-ai/deepseek-harness/discussions/1866">Discussion #1866 &mdash; Ollama as custom provider</a>
+      <a href="https://www.cometapi.com/how-to-install-and-deploy-deepseek-harness-locally/">CometAPI &mdash; 6 local deploy methods</a>
+      <a href="https://agenticcontrolplane.com/blog/deepseek-harness-acp-integration">ACP plugin on day 3</a>
+      <a href="https://venturebeat.com/technology/deepseek-harness-launches-as-open-source-rival-to-claude-code-alongside-v4-pro-on-api-with-higher-prices">VentureBeat &mdash; launch coverage</a>
+      <a href="https://thenewstack.io/deepseek-harness-open-source-plugins/">The New Stack &mdash; everything is a plugin</a>
+      <a href="https://augmentedmind.substack.com/p/qwen-38-27b-is-good-the-harness-is-the-real-story">Qwen3.8 + harness, hands-on</a>
+      <a href="https://www.atlascloud.ai/blog/tips/deepseek-harness-plugins">Atlas Cloud &mdash; plugin survey</a>
+      <a href="https://x.com/UnslothAI/status/2087177146662072546">Unsloth Desktop announcement</a>
+    </div>
+  </footer>
+
+</div>
