@@ -1,0 +1,1078 @@
+<title>Hilltop Vault</title>
+<meta name="description" content="Hilltop Management Group · Treasury management for private capital sponsors. Charles Schwab Institutional custody. SEC-registered RIA fiduciary. Every dollar working, every day.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,400;0,6..96,500;0,6..96,600;1,6..96,400;1,6..96,500&family=Schibsted+Grotesk:ital,wght@0,400;0,500;0,600;0,700;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* ============================================================
+   HILLTOP VAULT — beta redesign
+   A single committed visual world: an obsidian vault at night,
+   interleaved with bone "ledger paper". Idle capital is steel;
+   working capital is brass. The whole page is a ledger.
+   ============================================================ */
+:root{
+  --vault:#0B0F14;
+  --ink:#131A23;
+  --ink-2:#1B2431;
+  --bone:#EDE7DB;
+  --bone-2:#E3DCCD;
+  --brass:#C9A65B;
+  --champagne:#EBD9A6;
+  --steel:#6F84A3;
+  --steel-dim:#3A4757;
+  --light:#F3EEE4;
+  --muted:#8B93A1;
+  --muted-dark:#5E5A50;
+  --ink-on-bone:#14181E;
+  --line:rgba(201,166,91,.22);
+  --line-dark:rgba(20,24,30,.18);
+  --display:"Bodoni Moda",Didot,"Bodoni 72",Georgia,serif;
+  --body:"Schibsted Grotesk","Helvetica Neue",Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --ease:cubic-bezier(.16,.84,.26,1);
+  --max:1240px;
+  --pad:clamp(20px,5vw,72px);
+  --nav:56px;
+}
+*,*::before,*::after{box-sizing:border-box}
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+body{
+  margin:0;background:var(--vault);color:var(--light);
+  font-family:var(--body);font-size:17px;line-height:1.55;
+  -webkit-font-smoothing:antialiased;overflow-x:hidden;
+  cursor:none;
+}
+@media (hover:none),(pointer:coarse){body{cursor:auto}}
+a{color:inherit;text-decoration:none}
+img,svg,canvas{max-width:100%;display:block}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:none}
+@media (hover:none){button{cursor:pointer}}
+::selection{background:var(--brass);color:var(--vault)}
+:focus-visible{outline:2px solid var(--brass);outline-offset:3px}
+
+/* grain */
+body::after{
+  content:"";position:fixed;inset:-50%;width:200%;height:200%;pointer-events:none;z-index:9000;
+  opacity:.055;mix-blend-mode:overlay;
+  background-image:url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+/* cursor */
+.cur{position:fixed;left:0;top:0;pointer-events:none;z-index:9500;mix-blend-mode:difference}
+.cur-dot{width:6px;height:6px;border-radius:50%;background:#fff;transform:translate(-50%,-50%)}
+.cur-ring{position:fixed;left:0;top:0;width:34px;height:34px;border:1px solid rgba(255,255,255,.9);border-radius:50%;transform:translate(-50%,-50%);transition:width .25s var(--ease),height .25s var(--ease),opacity .25s}
+.cur.is-link .cur-ring{width:56px;height:56px;opacity:.6}
+@media (hover:none),(pointer:coarse){.cur{display:none}}
+
+/* ---------- layout primitives ---------- */
+.wrap{max-width:var(--max);margin:0 auto;padding-left:var(--pad);padding-right:var(--pad)}
+.section{position:relative;padding:clamp(80px,11vw,150px) 0}
+.section.paper{background:var(--bone);color:var(--ink-on-bone)}
+.section.ink{background:var(--ink)}
+.folio{
+  font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;
+  color:var(--brass);display:flex;align-items:center;gap:14px;margin-bottom:28px;
+}
+.folio::before{content:"";width:34px;height:1px;background:var(--brass);opacity:.8}
+.paper .folio{color:#8A6D2B}
+.paper .folio::before{background:#8A6D2B}
+.h-display{
+  font-family:var(--display);font-weight:400;line-height:.98;letter-spacing:-.01em;
+  text-wrap:balance;margin:0;
+}
+.h-display em{font-style:italic;font-weight:400;color:var(--champagne)}
+.paper .h-display em{color:#8A6D2B}
+.h1{font-size:clamp(46px,8.4vw,124px)}
+.h2{font-size:clamp(38px,5.6vw,76px)}
+.h3{font-size:clamp(28px,3.4vw,44px)}
+.lede{font-size:clamp(18px,1.55vw,22px);line-height:1.5;max-width:62ch;color:var(--muted);margin:0}
+.paper .lede{color:var(--muted-dark)}
+p{margin:0 0 1em;max-width:66ch}
+.mono{font-family:var(--mono)}
+.num{font-variant-numeric:tabular-nums lining-nums}
+.grid-2{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,6vw,96px);align-items:start}
+.grid-2 > *,.cta-grid > *,.horizons > *,.about-grid > *,.calc-panel > *,.yg > *,.hero-sub > *{min-width:0}
+@media (max-width:860px){.grid-2{grid-template-columns:1fr}}
+
+/* ledger margin rule */
+.ledger-rule{position:absolute;left:calc(var(--pad) - 18px);top:0;bottom:0;width:1px;background:linear-gradient(to bottom,transparent,var(--line) 12%,var(--line) 88%,transparent);pointer-events:none}
+.paper .ledger-rule{background:linear-gradient(to bottom,transparent,var(--line-dark) 12%,var(--line-dark) 88%,transparent)}
+@media (max-width:700px){.ledger-rule{display:none}}
+
+/* buttons */
+.btn{
+  display:inline-flex;align-items:center;gap:12px;
+  font-family:var(--body);font-weight:600;font-size:15px;letter-spacing:.01em;
+  padding:16px 26px;border-radius:2px;position:relative;isolation:isolate;
+  transition:transform .35s var(--ease),color .3s,background .3s;white-space:nowrap;
+}
+.btn .arr{display:inline-block;transition:transform .35s var(--ease)}
+.btn:hover .arr{transform:translateX(5px)}
+.btn-brass{background:var(--brass);color:var(--vault)}
+.btn-brass::before{content:"";position:absolute;inset:0;z-index:-1;background:var(--champagne);transform:scaleX(0);transform-origin:left;transition:transform .5s var(--ease)}
+.btn-brass:hover::before{transform:scaleX(1)}
+.btn-ghost{border:1px solid rgba(243,238,228,.28);color:var(--light)}
+.btn-ghost:hover{border-color:var(--brass);color:var(--champagne)}
+.paper .btn-ghost{border-color:rgba(20,24,30,.3);color:var(--ink-on-bone)}
+.paper .btn-ghost:hover{border-color:#8A6D2B;color:#8A6D2B}
+.btn-row{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+
+/* ---------- nav ---------- */
+.nav{
+  position:fixed;top:0;left:0;right:0;height:var(--nav);z-index:1000;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:0 var(--pad);
+  background:linear-gradient(to bottom,rgba(11,15,20,.92),rgba(11,15,20,.72));
+  backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  border-bottom:1px solid rgba(201,166,91,.14);
+}
+.brand{display:flex;align-items:center;gap:12px;font-family:var(--display);font-size:18px;letter-spacing:.02em}
+.brand .mark{
+  width:28px;height:28px;border:1px solid var(--brass);display:grid;place-items:center;
+  font-family:var(--display);font-style:italic;font-size:17px;color:var(--champagne);
+}
+.brand span{color:var(--muted);font-family:var(--body);font-size:12px;letter-spacing:.2em;text-transform:uppercase;margin-left:6px}
+.nav-links{display:flex;gap:28px;font-size:13.5px;letter-spacing:.02em;color:var(--muted)}
+.nav-links a{position:relative;padding:6px 0;transition:color .25s}
+.nav-links a::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1px;background:var(--brass);transform:scaleX(0);transform-origin:left;transition:transform .35s var(--ease)}
+.nav-links a:hover{color:var(--light)}
+.nav-links a:hover::after{transform:scaleX(1)}
+.nav .btn{padding:10px 18px;font-size:13px}
+@media (max-width:980px){.nav-links{display:none}}
+@media (max-width:480px){.brand span{display:none}}
+
+/* ---------- hero ---------- */
+.hero{position:relative;min-height:calc(100svh - var(--nav));padding-top:calc(var(--nav) + clamp(48px,9vh,110px));padding-bottom:0;overflow:hidden}
+.hero canvas{position:absolute;inset:0;width:100%;height:100%;z-index:0}
+.hero-veil{position:absolute;inset:0;z-index:1;pointer-events:none;
+  background:
+    radial-gradient(70% 60% at 30% 40%,rgba(11,15,20,.55),transparent 70%),
+    linear-gradient(to bottom,rgba(11,15,20,.1),rgba(11,15,20,.1) 70%,var(--vault));
+}
+.hero .wrap{position:relative;z-index:2}
+.hero-eyebrow{display:flex;align-items:center;gap:14px;font-family:var(--mono);font-size:12px;letter-spacing:.2em;text-transform:uppercase;color:var(--brass);margin-bottom:30px}
+.hero-eyebrow .pulse{width:7px;height:7px;border-radius:50%;background:var(--brass);box-shadow:0 0 0 0 rgba(201,166,91,.6);animation:pulse 2.2s infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(201,166,91,.55)}70%{box-shadow:0 0 0 12px rgba(201,166,91,0)}100%{box-shadow:0 0 0 0 rgba(201,166,91,0)}}
+.hero h1{max-width:12ch}
+.hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
+.hero h1 .w > span{display:inline-block;transform:translateY(0);transition:transform 1.1s var(--ease)}
+.hero.pre h1 .w > span{transform:translateY(110%)}
+.hero-sub{margin-top:36px;display:grid;grid-template-columns:minmax(0,58ch) auto;gap:40px;align-items:end}
+@media (max-width:860px){.hero-sub{grid-template-columns:1fr}}
+.hero-ctas{margin-top:34px}
+.hero-stats{
+  position:relative;z-index:2;margin-top:clamp(56px,9vh,110px);
+  border-top:1px solid rgba(201,166,91,.18);
+  background:linear-gradient(to bottom,rgba(11,15,20,.4),var(--vault));
+}
+.hero-stats .wrap{display:grid;grid-template-columns:repeat(3,1fr);gap:0}
+.stat{padding:30px 28px 34px 0;border-right:1px solid rgba(201,166,91,.14)}
+.stat:last-child{border-right:0}
+.stat + .stat{padding-left:28px}
+.stat .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+.stat .v{font-family:var(--display);font-size:clamp(40px,5vw,64px);line-height:1;color:var(--light);letter-spacing:-.01em}
+.stat .v sup{font-size:.36em;color:var(--brass);vertical-align:top;margin-left:2px;font-family:var(--mono)}
+.stat .d{margin-top:12px;font-size:13.5px;color:var(--muted);max-width:30ch;line-height:1.45}
+.stat .d a{color:var(--champagne);border-bottom:1px solid rgba(235,217,166,.35)}
+@media (max-width:860px){
+  .hero-stats .wrap{grid-template-columns:1fr}
+  .stat{border-right:0;border-bottom:1px solid rgba(201,166,91,.14);padding:24px 0}
+  .stat + .stat{padding-left:0}
+  .stat:last-child{border-bottom:0}
+}
+
+/* ---------- marquee ---------- */
+.marquee{overflow:hidden;border-top:1px solid rgba(201,166,91,.16);border-bottom:1px solid rgba(201,166,91,.16);background:var(--vault);padding:16px 0}
+.marquee-track{display:flex;gap:0;width:max-content;animation:mq 46s linear infinite}
+.marquee:hover .marquee-track{animation-play-state:paused}
+@keyframes mq{to{transform:translateX(-50%)}}
+.marquee-item{font-family:var(--mono);font-size:12.5px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);padding:0 34px;display:flex;align-items:center;gap:34px;white-space:nowrap}
+.marquee-item::after{content:"";width:5px;height:5px;background:var(--brass);transform:rotate(45deg);opacity:.8}
+.marquee-item b{color:var(--champagne);font-weight:500}
+@media (prefers-reduced-motion:reduce){.marquee-track{animation:none;flex-wrap:wrap;width:auto}}
+
+/* ---------- reveal ---------- */
+.rv{transition:transform 1s var(--ease),opacity 1s var(--ease)}
+.rv.pre{opacity:0;transform:translateY(28px)}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv,.rv.pre{opacity:1;transform:none;transition:none}}
+
+/* ---------- problem: three gaps ---------- */
+.gaps{margin-top:clamp(48px,7vw,88px);border-top:1px solid var(--line-dark)}
+.gap{display:grid;grid-template-columns:120px 1fr 1fr;gap:clamp(24px,4vw,64px);padding:clamp(34px,4vw,56px) 0;border-bottom:1px solid var(--line-dark);align-items:start}
+.gap .g-n{font-family:var(--display);font-style:italic;font-size:clamp(56px,7vw,104px);line-height:.8;color:#8A6D2B;opacity:.9}
+.gap h3{font-family:var(--display);font-weight:500;font-size:clamp(26px,2.8vw,36px);line-height:1.08;margin:0 0 10px;text-wrap:balance}
+.gap .g-tag{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8A6D2B}
+.gap p{color:#3B3A36;font-size:16.5px}
+.gap .g-body{padding-top:6px}
+.gap .g-out{font-family:var(--mono);font-size:13px;line-height:1.6;color:var(--ink-on-bone);border-left:2px solid #8A6D2B;padding-left:14px;margin-top:20px;max-width:44ch}
+@media (max-width:900px){
+  .gap{grid-template-columns:70px 1fr}
+  .gap .g-body{grid-column:2}
+}
+
+/* yield gap bar */
+.yg{margin-top:clamp(56px,8vw,96px);display:grid;grid-template-columns:1fr 1fr;gap:clamp(28px,5vw,80px);align-items:center}
+@media (max-width:860px){.yg{grid-template-columns:1fr}}
+.bars{display:grid;gap:26px}
+.bar{display:grid;grid-template-columns:150px 1fr auto;align-items:center;gap:18px}
+.bar .bl{font-family:var(--mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted-dark)}
+.bar .bt{height:14px;background:rgba(20,24,30,.07);position:relative;overflow:hidden}
+.bar .bf{position:absolute;inset:0;transform-origin:left;transform:scaleX(0);transition:transform 1.6s var(--ease)}
+.bar.idle .bf{background:var(--steel)}
+.bar.work .bf{background:linear-gradient(90deg,#B08F45,var(--brass))}
+.in .bar .bf,.bars.go .bar .bf{transform:scaleX(var(--w))}
+.bar .bv{font-family:var(--display);font-size:clamp(24px,2.6vw,34px);line-height:1;min-width:4ch;text-align:right}
+@media (max-width:560px){.bar{grid-template-columns:1fr auto}.bar .bl{grid-column:1/-1}}
+
+/* ---------- movement ---------- */
+.movement{position:relative;overflow:hidden}
+.movement .bigq{
+  font-family:var(--display);font-size:clamp(30px,4.2vw,58px);line-height:1.12;letter-spacing:-.005em;
+  max-width:24ch;text-wrap:balance;margin:0;
+}
+.movement .bigq em{color:var(--champagne)}
+.movement-bg{position:absolute;right:-6vw;top:-10%;font-family:var(--display);font-style:italic;font-size:clamp(200px,34vw,520px);line-height:1;color:transparent;-webkit-text-stroke:1px rgba(201,166,91,.16);pointer-events:none;user-select:none;white-space:nowrap}
+.kpis{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:rgba(201,166,91,.16)}
+.kpi{background:var(--ink);padding:30px 28px 32px}
+.kpi .k{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--muted);margin-bottom:14px}
+.kpi .v{font-family:var(--display);font-size:clamp(38px,4.6vw,60px);line-height:1;color:var(--light)}
+.kpi .v sup{font-size:.36em;color:var(--brass);vertical-align:top;font-family:var(--mono)}
+.kpi .d{margin-top:12px;font-size:13.5px;color:var(--muted);line-height:1.45}
+.kpi .d a{color:var(--champagne);border-bottom:1px solid rgba(235,217,166,.35)}
+@media (max-width:860px){.kpis{grid-template-columns:1fr}}
+
+/* ---------- architecture ---------- */
+.arch{margin-top:clamp(48px,6vw,80px);display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:0;align-items:stretch}
+.role{border:1px solid rgba(201,166,91,.22);padding:30px 28px 32px;background:linear-gradient(180deg,rgba(255,255,255,.02),transparent);position:relative;min-height:100%}
+.role.hmg{border-color:var(--brass);background:linear-gradient(180deg,rgba(201,166,91,.10),rgba(201,166,91,.02))}
+.role .r-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:10px}
+.role h3{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.3vw,32px);line-height:1.05;margin:0 0 6px}
+.role .r-who{color:var(--muted);font-size:14px;margin-bottom:18px}
+.role ul{list-style:none;padding:0;margin:0;display:grid;gap:10px}
+.role li{font-size:15px;color:var(--light);display:flex;gap:12px;align-items:start;line-height:1.4}
+.role li::before{content:"";flex:0 0 5px;width:5px;height:5px;margin-top:9px;background:var(--brass);transform:rotate(45deg)}
+.role .r-badge{position:absolute;top:-11px;right:18px;background:var(--brass);color:var(--vault);font-family:var(--mono);font-size:10.5px;letter-spacing:.14em;text-transform:uppercase;padding:4px 10px;font-weight:500}
+.flow{width:72px;display:grid;place-items:center;position:relative}
+.flow svg{width:72px;height:24px;overflow:visible}
+.flow .dash{stroke:var(--brass);stroke-width:1;stroke-dasharray:4 5;animation:dash 1.2s linear infinite}
+@keyframes dash{to{stroke-dashoffset:-18}}
+@media (prefers-reduced-motion:reduce){.flow .dash{animation:none}}
+@media (max-width:900px){
+  .arch{grid-template-columns:1fr}
+  .flow{width:auto;height:52px}
+  .flow svg{transform:rotate(90deg)}
+}
+.arch-note{margin-top:28px;font-family:var(--mono);font-size:13px;color:var(--muted);line-height:1.6;max-width:70ch}
+.arch-note b{color:var(--champagne);font-weight:500}
+
+/* onboarding timeline */
+.timeline{margin-top:clamp(56px,8vw,100px);display:grid;grid-template-columns:repeat(3,1fr);gap:clamp(24px,3vw,44px);position:relative}
+.timeline::before{content:"";position:absolute;left:0;right:0;top:9px;height:1px;background:rgba(201,166,91,.25)}
+.tl{padding-top:30px;position:relative}
+.tl::before{content:"";position:absolute;left:0;top:4px;width:11px;height:11px;background:var(--vault);border:1px solid var(--brass);transform:rotate(45deg)}
+.tl:first-child::before{background:var(--brass)}
+.tl .w{font-family:var(--mono);font-size:12px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:8px}
+.tl h4{font-family:var(--display);font-weight:500;font-size:clamp(22px,2vw,28px);margin:0 0 10px;line-height:1.1}
+.tl p{font-size:15px;color:var(--muted);line-height:1.5}
+@media (max-width:760px){.timeline{grid-template-columns:1fr}.timeline::before{display:none}}
+
+/* before / after */
+.ba{margin-top:clamp(56px,8vw,100px);overflow-x:auto}
+.ba table{width:100%;border-collapse:collapse;min-width:720px}
+.ba th{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;text-align:left;padding:0 18px 16px 0;color:var(--muted);font-weight:500;border-bottom:1px solid rgba(201,166,91,.25)}
+.ba th.with{color:var(--brass)}
+.ba td{padding:18px 18px 18px 0;border-bottom:1px solid rgba(201,166,91,.12);vertical-align:top;font-size:15px;line-height:1.45}
+.ba td.dim{font-family:var(--display);font-size:19px;color:var(--light);width:22%}
+.ba td.without{color:var(--steel)}
+.ba td.with{color:var(--light)}
+.ba tr:hover td{background:rgba(201,166,91,.035)}
+
+/* ---------- calculator ---------- */
+.calc{background:var(--vault)}
+.calc-panel{
+  margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:1.05fr .95fr;gap:0;
+  border:1px solid rgba(201,166,91,.28);background:var(--ink);
+  box-shadow:0 40px 120px -40px rgba(0,0,0,.8),0 0 0 1px rgba(0,0,0,.4) inset;
+}
+@media (max-width:900px){.calc-panel{grid-template-columns:1fr}}
+.calc-in{padding:clamp(26px,3.4vw,44px);border-right:1px solid rgba(201,166,91,.18)}
+@media (max-width:900px){.calc-in{border-right:0;border-bottom:1px solid rgba(201,166,91,.18)}}
+.calc-out{padding:clamp(26px,3.4vw,44px);background:radial-gradient(120% 90% at 100% 0%,rgba(201,166,91,.10),transparent 60%),var(--ink)}
+.field{padding:18px 0;border-bottom:1px solid rgba(201,166,91,.12)}
+.field:first-child{padding-top:0}
+.field:last-child{border-bottom:0}
+.field .fl{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:12px}
+.field .fl label{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted)}
+.field .fl output{font-family:var(--display);font-size:28px;line-height:1;color:var(--champagne)}
+input[type=range]{-webkit-appearance:none;appearance:none;width:100%;height:2px;background:linear-gradient(90deg,var(--brass) var(--p,0%),rgba(201,166,91,.22) var(--p,0%));outline:none;margin:8px 0;cursor:none}
+@media (hover:none){input[type=range]{cursor:pointer}}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:18px;height:18px;background:var(--vault);border:1.5px solid var(--brass);transform:rotate(45deg);cursor:inherit;transition:background .2s}
+input[type=range]:hover::-webkit-slider-thumb,input[type=range]:focus-visible::-webkit-slider-thumb{background:var(--brass)}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--vault);border:1.5px solid var(--brass);border-radius:0;transform:rotate(45deg)}
+.field .ticks{display:flex;justify-content:space-between;font-family:var(--mono);font-size:11px;color:var(--steel);margin-top:6px}
+.field .hint{font-size:13px;color:var(--muted);margin-top:10px;line-height:1.45}
+.seg{display:inline-flex;border:1px solid rgba(201,166,91,.25)}
+.seg button{padding:9px 16px;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em;color:var(--muted);transition:background .2s,color .2s;border-right:1px solid rgba(201,166,91,.25)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed=true]{background:var(--brass);color:var(--vault)}
+.res{padding:20px 0;border-bottom:1px solid rgba(201,166,91,.12)}
+.res:first-child{padding-top:0}
+.res .rk{font-family:var(--mono);font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--muted);margin-bottom:8px}
+.res .rv-n{font-family:var(--display);font-size:clamp(34px,3.6vw,52px);line-height:1;color:var(--light)}
+.res.hero-n .rv-n{font-size:clamp(52px,6vw,92px);color:var(--champagne)}
+.res .rd{font-size:13px;color:var(--muted);margin-top:8px}
+.calc-foot{margin-top:24px;display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.calc-foot .btn{white-space:normal;text-align:left}
+.calc-foot .copied{font-family:var(--mono);font-size:12px;color:var(--brass);opacity:0;transition:opacity .3s}
+.calc-foot .copied.show{opacity:1}
+.assump{margin-top:clamp(32px,4vw,48px);display:grid;grid-template-columns:repeat(2,1fr);gap:22px 40px;font-size:13.5px;color:var(--muted);line-height:1.55}
+.assump b{color:var(--light);font-weight:500;font-family:var(--mono);font-size:12.5px;letter-spacing:.06em}
+@media (max-width:760px){.assump{grid-template-columns:1fr}}
+
+/* ---------- horizons ---------- */
+.horizons{display:grid;grid-template-columns:1fr 1fr;gap:clamp(32px,5vw,80px);align-items:center;margin-top:clamp(40px,5vw,64px)}
+@media (max-width:900px){.horizons{grid-template-columns:1fr}}
+.curve{width:100%;height:auto}
+.curve .axis{stroke:rgba(20,24,30,.25);stroke-width:1}
+.curve .grid{stroke:rgba(20,24,30,.08);stroke-width:1}
+.curve .lbl{font-family:var(--mono);font-size:11px;fill:#5E5A50;letter-spacing:.08em}
+.curve .path{fill:none;stroke:#8A6D2B;stroke-width:2;stroke-dasharray:1000;stroke-dashoffset:1000;transition:stroke-dashoffset 2.2s var(--ease) .2s}
+.in .curve .path{stroke-dashoffset:0}
+.curve .area{fill:url(#ag);opacity:0;transition:opacity 1.5s ease 1.2s}
+.in .curve .area{opacity:1}
+.curve .pt{fill:var(--bone);stroke:#8A6D2B;stroke-width:2}
+.curve .pv{font-family:var(--display);font-size:22px;fill:var(--ink-on-bone)}
+.curve .base{stroke:var(--steel);stroke-width:1.5;stroke-dasharray:4 4}
+.tiers{display:grid;gap:0;border-top:1px solid var(--line-dark)}
+.tier{display:grid;grid-template-columns:1fr auto;gap:12px 24px;padding:22px 0;border-bottom:1px solid var(--line-dark);align-items:baseline}
+.tier .t-n{font-family:var(--display);font-weight:500;font-size:22px;line-height:1.1}
+.tier .t-w{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:#8A6D2B;margin-top:4px}
+.tier .t-y{font-family:var(--display);font-size:clamp(28px,3vw,40px);line-height:1;text-align:right}
+.tier .t-d{grid-column:1/-1;font-size:14px;color:var(--muted-dark);line-height:1.45}
+.fine{font-size:13px;line-height:1.6;color:var(--muted-dark);max-width:82ch;margin-top:28px}
+.fine b{color:var(--ink-on-bone);font-weight:600}
+
+/* ---------- who we serve ---------- */
+.profiles{margin-top:clamp(40px,5vw,64px);display:grid;grid-template-columns:repeat(2,1fr);gap:1px;background:rgba(201,166,91,.18)}
+@media (max-width:760px){.profiles{grid-template-columns:1fr}}
+.pf{background:var(--vault);padding:clamp(26px,3vw,40px);position:relative;overflow:hidden;transition:background .4s}
+.pf::before{content:"";position:absolute;inset:0;background:radial-gradient(400px 240px at var(--mx,50%) var(--my,50%),rgba(201,166,91,.14),transparent 60%);opacity:0;transition:opacity .4s}
+.pf:hover::before{opacity:1}
+.pf > *{position:relative}
+.pf .p-range{font-family:var(--mono);font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--brass);margin-bottom:12px}
+.pf h3{font-family:var(--display);font-weight:500;font-size:clamp(26px,2.6vw,36px);line-height:1.05;margin:0 0 14px}
+.pf p{font-size:15.5px;color:var(--muted);line-height:1.5}
+.pf p.sol{color:var(--light)}
+.pf .p-meta{margin-top:20px;font-family:var(--mono);font-size:12px;color:var(--steel);letter-spacing:.04em;line-height:1.7}
+.pf .p-link{margin-top:20px;display:inline-flex;gap:10px;align-items:center;font-size:14px;font-weight:600;color:var(--champagne)}
+.pf .p-link .arr{transition:transform .3s var(--ease)}
+.pf:hover .p-link .arr{transform:translateX(5px)}
+
+/* ---------- about ---------- */
+.about-grid{display:grid;grid-template-columns:1.1fr .9fr;gap:clamp(32px,6vw,96px);align-items:start;margin-top:clamp(40px,5vw,64px)}
+@media (max-width:900px){.about-grid{grid-template-columns:1fr}}
+.about-grid p{font-size:17px;color:#2E2C27;line-height:1.6}
+.about-grid p.first::first-letter{font-family:var(--display);font-size:3.6em;float:left;line-height:.82;margin:.06em .12em 0 0;color:#8A6D2B}
+.plaque{
+  border:1px solid rgba(20,24,30,.28);padding:clamp(24px,3vw,36px);position:relative;
+  background:linear-gradient(180deg,rgba(255,255,255,.35),rgba(255,255,255,0));
+}
+.plaque::before{content:"";position:absolute;inset:6px;border:1px solid rgba(20,24,30,.14);pointer-events:none}
+.plaque .pl-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:#8A6D2B;margin-bottom:14px}
+.plaque h3{font-family:var(--display);font-weight:500;font-size:clamp(24px,2.4vw,32px);line-height:1.1;margin:0 0 18px}
+.plaque dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:12px 18px;font-size:14.5px}
+.plaque dt{font-family:var(--mono);font-size:12px;letter-spacing:.1em;text-transform:uppercase;color:#5E5A50;padding-top:3px}
+.plaque dd{margin:0;color:var(--ink-on-bone);line-height:1.45}
+.principle{margin-top:clamp(48px,6vw,80px);padding-top:clamp(32px,4vw,48px);border-top:1px solid var(--line-dark)}
+.principle .h3{max-width:22ch}
+.principle p{color:#2E2C27}
+
+/* ---------- CTA ---------- */
+.cta{position:relative;overflow:hidden;background:var(--vault)}
+.cta canvas{position:absolute;inset:0;width:100%;height:100%;opacity:.8}
+.cta .wrap{position:relative}
+.cta .h-display{max-width:14ch}
+.cta-grid{display:grid;grid-template-columns:1.2fr .8fr;gap:clamp(32px,6vw,96px);align-items:end}
+@media (max-width:900px){.cta-grid{grid-template-columns:1fr}}
+.expect{display:grid;gap:0;border-top:1px solid rgba(201,166,91,.22)}
+.expect > div{padding:18px 0;border-bottom:1px solid rgba(201,166,91,.14);display:grid;grid-template-columns:24px 1fr;gap:12px;font-size:15px;line-height:1.45;color:var(--muted)}
+.expect > div > div{min-width:0}
+.expect b{color:var(--light);font-weight:600;display:block;margin-bottom:3px}
+.expect > div > span{color:var(--brass);font-family:var(--mono)}
+.contact-alt{margin-top:28px;font-size:14.5px;color:var(--muted)}
+.contact-alt a{color:var(--champagne);border-bottom:1px solid rgba(235,217,166,.35)}
+
+/* ---------- footer ---------- */
+footer{background:var(--vault);border-top:1px solid rgba(201,166,91,.18);padding:clamp(48px,6vw,80px) 0 40px}
+.foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;gap:40px}
+@media (max-width:860px){.foot-grid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.foot-grid{grid-template-columns:1fr}}
+.foot-k{font-family:var(--mono);font-size:11.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--brass);margin-bottom:16px}
+.foot-links{display:grid;gap:10px;font-size:14.5px;color:var(--muted)}
+.foot-links a:hover{color:var(--light)}
+.sources{margin-top:clamp(40px,5vw,64px);padding-top:32px;border-top:1px solid rgba(201,166,91,.14);display:grid;grid-template-columns:repeat(2,1fr);gap:22px 40px}
+@media (max-width:760px){.sources{grid-template-columns:1fr}}
+.src{font-size:13px;color:var(--muted);line-height:1.55}
+.src b{font-family:var(--mono);color:var(--champagne);font-weight:500;font-size:12.5px;letter-spacing:.04em;display:block;margin-bottom:4px}
+.src a{color:var(--light);border-bottom:1px solid rgba(243,238,228,.25)}
+.legal{margin-top:36px;font-size:12.5px;line-height:1.6;color:var(--steel);max-width:100ch}
+.legal p{max-width:none}
+.beta{position:fixed;left:18px;bottom:18px;z-index:1200;font-family:var(--mono);font-size:10.5px;letter-spacing:.18em;text-transform:uppercase;color:var(--vault);background:var(--brass);padding:6px 10px;pointer-events:none}
+</style>
+
+<div class="cur" aria-hidden="true"><div class="cur-dot"></div></div>
+<div class="cur-ring" aria-hidden="true"></div>
+<div class="beta" aria-hidden="true">Beta · Concept</div>
+
+<nav class="nav" aria-label="Primary">
+  <a class="brand" href="#top" aria-label="Hilltop Management Group home"><span class="mark">H</span>Hilltop<span>Management Group</span></a>
+  <div class="nav-links">
+    <a href="#problem">The problem</a>
+    <a href="#how">How it works</a>
+    <a href="#calculator">Calculator</a>
+    <a href="#serve">Who we serve</a>
+    <a href="#about">About</a>
+  </div>
+  <a class="btn btn-brass" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">Book gap analysis <span class="arr">→</span></a>
+</nav>
+
+<main id="top">
+
+<!-- ================= HERO ================= -->
+<header class="hero pre" id="hero">
+  <canvas id="flow" aria-hidden="true"></canvas>
+  <div class="hero-veil" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="hero-eyebrow"><span class="pulse"></span>Treasury management · For private capital sponsors</div>
+    <h1 class="h-display h1">
+      <span class="w"><span>Every</span></span>
+      <span class="w"><span>dollar</span></span>
+      <span class="w"><span><em>working.</em></span></span><br>
+      <span class="w"><span>Every</span></span>
+      <span class="w"><span>day.</span></span>
+    </h1>
+    <div class="hero-sub">
+      <p class="lede">Mid-market sponsors hold cash between commitment and deployment, between exit and redeployment, and across SPVs and reserves. Hilltop is the treasury layer: institutional custody, fiduciary structure, same-day liquidity. Capital sits at Charles Schwab Institutional in your LPs' own names. We are the framework, not the bank.</p>
+    </div>
+    <div class="btn-row hero-ctas">
+      <a class="btn btn-brass" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">Book gap analysis <span class="arr">→</span></a>
+      <a class="btn btn-ghost" href="#calculator">See the math <span class="arr">↓</span></a>
+    </div>
+  </div>
+  <div class="hero-stats">
+    <div class="wrap">
+      <div class="stat">
+        <div class="k">Global PE dry powder</div>
+        <div class="v num"><span data-count="2.515" data-prefix="$" data-suffix="T" data-dec="3">$2.515T</span><sup>1</sup></div>
+        <div class="d">Aggregate cash held across private capital. Much of it earning sweep-account rates.</div>
+      </div>
+      <div class="stat">
+        <div class="k">Annual yield differential</div>
+        <div class="v num"><span data-count="3.15" data-prefix="~" data-suffix=" pts" data-dec="2">~3.15 pts</span><sup>2 3</sup></div>
+        <div class="d">Between the 0.38% bank-sweep average and the 3.53% institutional Treasury tier at Schwab.</div>
+      </div>
+      <div class="stat">
+        <div class="k">Per-fund recovery</div>
+        <div class="v">Modeled</div>
+        <div class="d">Every fund's recovery depends on idle share, deployment curve and liquidity tolerance. <a href="#calculator">Run your numbers</a></div>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="marquee" aria-hidden="true">
+  <div class="marquee-track">
+    <div class="marquee-item"><b>Charles Schwab Institutional</b> custodian</div>
+    <div class="marquee-item"><b>SEC-registered RIA</b> fiduciary partner</div>
+    <div class="marquee-item">Per-LP titled accounts · <b>no co-mingling</b></div>
+    <div class="marquee-item"><b>Same-day</b> liquidity tier</div>
+    <div class="marquee-item">SIPC + FDIC-insured tiers</div>
+    <div class="marquee-item"><b>SUTXX</b> 7-day yield 3.53% · 30 Jun 2026</div>
+    <div class="marquee-item">Live LP accounts in <b>four weeks</b></div>
+    <div class="marquee-item"><b>Charles Schwab Institutional</b> custodian</div>
+    <div class="marquee-item"><b>SEC-registered RIA</b> fiduciary partner</div>
+    <div class="marquee-item">Per-LP titled accounts · <b>no co-mingling</b></div>
+    <div class="marquee-item"><b>Same-day</b> liquidity tier</div>
+    <div class="marquee-item">SIPC + FDIC-insured tiers</div>
+    <div class="marquee-item"><b>SUTXX</b> 7-day yield 3.53% · 30 Jun 2026</div>
+    <div class="marquee-item">Live LP accounts in <b>four weeks</b></div>
+  </div>
+</div>
+
+<!-- ================= THE PROBLEM ================= -->
+<section class="section paper" id="problem">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">The problem</div>
+    <div class="grid-2">
+      <h2 class="h-display h2 rv">Deals get discipline. The capital <em>around</em> them doesn't.</h2>
+      <p class="lede rv">Sponsors apply institutional rigor to underwriting, structuring and exits. They almost never apply it to the cash that sits between those moments. Most sponsors lose more on idle capital than on management fees. That gap can be modeled.</p>
+    </div>
+
+    <div class="gaps">
+      <article class="gap rv">
+        <div class="g-n" aria-hidden="true">i</div>
+        <div>
+          <div class="g-tag">Window one</div>
+          <h3>Between commitment and deployment</h3>
+        </div>
+        <div class="g-body">
+          <p>LPs commit on day zero. Capital calls happen on a different schedule. The window between them routinely sits in bank accounts paying a 0.38% national average, while the same money, at the same same-day liquidity, earns roughly 3.53% in an institutional Treasury money fund.</p>
+          <div class="g-out">Material annual recoverable yield · model-dependent · treasury reporting at this resolution usually needs headcount mid-market sponsors don't staff</div>
+        </div>
+      </article>
+      <article class="gap rv">
+        <div class="g-n" aria-hidden="true">ii</div>
+        <div>
+          <div class="g-tag">Window two</div>
+          <h3>Between exit and redeployment</h3>
+        </div>
+        <div class="g-body">
+          <p>A deal exits. Cash hits the fund. The next deployment is six weeks out. In public markets that cash earns the prevailing institutional rate. In a typical sponsor context it earns whatever the operating bank pays. Often nothing. Across a multi-deal portfolio those six-week windows accumulate into a measurable slice of the IRR a GP reports to LPs.</p>
+          <div class="g-out">IRR drag measurable across the fund life · dependent on activity pattern</div>
+        </div>
+      </article>
+      <article class="gap rv">
+        <div class="g-n" aria-hidden="true">iii</div>
+        <div>
+          <div class="g-tag">Window three</div>
+          <h3>Between vehicles and opportunities</h3>
+        </div>
+        <div class="g-body">
+          <p>Capital in special purpose entities, escrow accounts and side-letter vehicles. Capital between deal close and capital call. Working-capital holdbacks. Each is its own micro-balance, often invisible from the GP's seat, and none of them earn institutional yield by default. The gap is operational, not strategic. Hire an internal treasurer or absorb the bleed. Hilltop is the third path.</p>
+          <div class="g-out">Compounded aggregate recoverable yield · depends on idle share and risk posture</div>
+        </div>
+      </article>
+    </div>
+
+    <div class="yg rv" id="yg">
+      <div>
+        <div class="folio">The differential, to scale</div>
+        <h3 class="h-display h3">Same dollar. Same day-one liquidity. <em>Nine times</em> the yield.</h3>
+        <p style="margin-top:18px;color:#3B3A36">The steel bar is what an operating-bank sweep pays. The brass bar is the same-day institutional Treasury tier available through Schwab. Nothing about the liquidity changes.</p>
+      </div>
+      <div class="bars num">
+        <div class="bar idle" style="--w:.107">
+          <div class="bl">Bank sweep<sup>2</sup></div>
+          <div class="bt"><div class="bf"></div></div>
+          <div class="bv">0.38%</div>
+        </div>
+        <div class="bar work" style="--w:1">
+          <div class="bl">Institutional<sup>3</sup></div>
+          <div class="bt"><div class="bf"></div></div>
+          <div class="bv">3.53%</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= THE MOVEMENT ================= -->
+<section class="section ink movement">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="movement-bg" aria-hidden="true">$200B</div>
+  <div class="wrap">
+    <div class="folio rv">The industry movement</div>
+    <p class="bigq rv">The largest managers in the world don't treat idle capital as dead weight. Apollo, KKR and Blackstone run dedicated treasury operations against fund cash. Blackstone alone entered 2026 with nearly $200 billion of dry powder, held deliberately and <em>managed while it waits.</em><sup style="font-family:var(--mono);font-size:.4em;color:var(--brass)">4 5</sup></p>
+    <p class="lede rv" style="margin-top:28px">The discipline isn't novel. It has simply been out of reach for funds under $1B, which carry the same idle balances without the treasury desk to work them. Hilltop is the sponsor-scale version of that thesis. Same architecture, same custodian ecosystem, sized for funds without an internal treasury function.</p>
+    <div class="kpis rv">
+      <div class="kpi"><div class="k">Yield differential</div><div class="v num">~3.15<sup>pts</sup></div><div class="d">Annualized, bank-sweep vs. the institutional money-market tier.<sup>2 3</sup></div></div>
+      <div class="kpi"><div class="k">Onboarding</div><div class="v num"><span data-count="4" data-dec="0">4</span> <span style="font-size:.5em;font-style:italic">weeks</span></div><div class="d">From signed engagement to live LP accounts at Schwab.</div></div>
+      <div class="kpi"><div class="k">Annual recovery</div><div class="v">Per fund</div><div class="d">Run per fund. Depends on idle share and risk tolerance. <a href="#calculator">Open the calculator</a></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HOW IT WORKS ================= -->
+<section class="section" id="how">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">How it works</div>
+    <div class="grid-2">
+      <h2 class="h-display h2 rv">One platform. Every LP. <em>Every transaction.</em></h2>
+      <p class="lede rv">Hilltop builds the institutional treasury layer mid-market sponsors don't have. Charles Schwab as custodian. An SEC-registered RIA partner under fiduciary standard. Capital moves on rails. Three roles, cleanly separated. Nobody in the chain touches money that isn't theirs.</p>
+    </div>
+
+    <div class="arch rv">
+      <div class="role">
+        <div class="r-k">GP · You</div>
+        <h3>Originate.</h3>
+        <div class="r-who">The sponsor</div>
+        <ul><li>Originate and underwrite</li><li>Manage the asset</li><li>Decide when capital moves</li></ul>
+      </div>
+      <div class="flow" aria-hidden="true"><svg viewBox="0 0 72 24"><path class="dash" d="M0 12 H66"/><path d="M60 6 L68 12 L60 18" fill="none" stroke="#C9A65B" stroke-width="1"/></svg></div>
+      <div class="role hmg">
+        <div class="r-badge">SEC-registered · Fiduciary</div>
+        <div class="r-k">Platform · Hilltop + RIA partner</div>
+        <h3>Operate.</h3>
+        <div class="r-who">The treasury layer</div>
+        <ul><li>Operate the treasury workflow</li><li>Hold discretionary authority (RIA)</li><li>Reconcile, report, route</li></ul>
+      </div>
+      <div class="flow" aria-hidden="true"><svg viewBox="0 0 72 24"><path class="dash" d="M0 12 H66"/><path d="M60 6 L68 12 L60 18" fill="none" stroke="#C9A65B" stroke-width="1"/></svg></div>
+      <div class="role">
+        <div class="r-k">Custody · Charles Schwab Institutional</div>
+        <h3>Hold.</h3>
+        <div class="r-who">The custodian</div>
+        <ul><li>Per-LP titled accounts</li><li>SIPC + FDIC-insured tiers</li><li>Capital never touches Hilltop</li></ul>
+      </div>
+    </div>
+    <div class="arch-note rv"><b>Custody, stated plainly.</b> Capital is custodied at Charles Schwab Institutional in your LPs' own names, or in the LLC, trust or entity each LP elects. Hilltop never holds custody. The RIA never holds custody. The LP holds the asset; Schwab holds the security.</div>
+
+    <div class="timeline rv">
+      <div class="tl"><div class="w">Week 1</div><h4>Engagement signed</h4><p>Partnership agreement countersigned. LP onboarding kit ships to the GP and to each LP. The RIA partner runs KYC/AML on the fund vehicle.</p></div>
+      <div class="tl"><div class="w">Week 4</div><h4>Platform live</h4><p>All LP accounts opened at Charles Schwab Institutional in their own names. Branded GP portal active. First yield posting visible to LPs.</p></div>
+      <div class="tl"><div class="w">Week 12</div><h4>First distribution</h4><p>Quarterly distribution flows through the platform. Reconciliation is automatic. GP ops time on this work drops under one hour a month.</p></div>
+    </div>
+
+    <div class="ba rv">
+      <table>
+        <thead><tr><th>Dimension</th><th>Without Hilltop</th><th class="with">With Hilltop</th></tr></thead>
+        <tbody>
+          <tr><td class="dim">Cash custody</td><td class="without">Operating bank · single account · low yield</td><td class="with">Charles Schwab Institutional · per-LP titled accounts</td></tr>
+          <tr><td class="dim">Yield on idle</td><td class="without">0.38% national bank average</td><td class="with">3.53% institutional Treasury · same-day liquidity tier</td></tr>
+          <tr><td class="dim">LP transparency</td><td class="without">Quarterly PDF · capital position obscured</td><td class="with">Branded portal · live position · LP-direct visibility</td></tr>
+          <tr><td class="dim">Capital movement</td><td class="without">GP wires individually · reconciled by hand</td><td class="with">Platform-routed · single source of truth · zero outbound wires</td></tr>
+          <tr><td class="dim">Regulatory posture</td><td class="without">Ad hoc · GP holds operational risk</td><td class="with">SEC-registered RIA fiduciary holds discretionary authority</td></tr>
+          <tr><td class="dim">Onboarding effort</td><td class="without">New LP = new bank account = new compliance pass</td><td class="with">New LP onboarded into the existing platform in under two weeks</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CALCULATOR ================= -->
+<section class="section calc" id="calculator">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">Run the numbers</div>
+    <div class="grid-2">
+      <h2 class="h-display h2 rv">See what your fund is <em>leaving behind.</em></h2>
+      <p class="lede rv">Adjust the inputs. We use 3.53% as the institutional reference rate, the same-day tier rather than the top of the curve, and a 50 bps Hilltop fee on recovered yield. The math is deliberately conservative. Copy the link and send your CFO a pre-filled scenario.</p>
+    </div>
+
+    <div class="calc-panel rv" id="calcPanel">
+      <div class="calc-in">
+        <div class="field">
+          <div class="fl"><label for="aum">Fund AUM</label><output id="aumOut" class="num">$100M</output></div>
+          <input type="range" id="aum" min="10" max="1000" step="5" value="100">
+          <div class="ticks"><span>$10M</span><span>$250M</span><span>$500M</span><span>$1B</span></div>
+        </div>
+        <div class="field">
+          <div class="fl"><label for="idle">Idle capital share</label><output id="idleOut" class="num">20%</output></div>
+          <input type="range" id="idle" min="5" max="40" step="1" value="20">
+          <div class="ticks"><span>5%</span><span>20%</span><span>30%</span><span>40%</span></div>
+          <div class="hint">Internal benchmark is 20%. Real mid-market funds we've reviewed range from 12% to 35%.</div>
+        </div>
+        <div class="field">
+          <div class="fl"><label for="cur">Current yield on idle</label><output id="curOut" class="num">0.38%</output></div>
+          <input type="range" id="cur" min="0" max="3" step="0.01" value="0.38">
+          <div class="ticks"><span>0%</span><span>1%</span><span>2%</span><span>3%</span></div>
+          <div class="hint">Bank-sweep national average is 0.38%. Institutional Treasury sits at 3.53% to 4.05% depending on horizon.</div>
+        </div>
+        <div class="field">
+          <div class="fl"><label>Hold horizon</label></div>
+          <div class="seg" role="group" aria-label="Hold horizon">
+            <button type="button" data-h="1" aria-pressed="true">1 yr</button>
+            <button type="button" data-h="3" aria-pressed="false">3 yrs</button>
+            <button type="button" data-h="5" aria-pressed="false">5 yrs</button>
+          </div>
+        </div>
+      </div>
+      <div class="calc-out">
+        <div class="res hero-n"><div class="rk">Annual recovery · gross</div><div class="rv-n num" id="gross">$630,000</div><div class="rd">Idle balance × (3.53% reference − your current yield)</div></div>
+        <div class="res"><div class="rk">Net of Hilltop fee · 50 bps</div><div class="rv-n num" id="net">$530,000</div><div class="rd">Fee applies to recovered yield only, never to AUM. No recovery, no fee.</div></div>
+        <div class="res"><div class="rk"><span id="hzLabel">1-year</span> compound recovery</div><div class="rv-n num" id="comp">$530,000</div><div class="rd">Flat reference yield over the horizon. We don't assume rate increases.</div></div>
+        <div class="calc-foot">
+          <button type="button" class="btn btn-ghost" id="copy">Copy shareable scenario</button>
+          <span class="copied" id="copied">Link copied</span>
+        </div>
+        <div class="calc-foot" style="margin-top:14px">
+          <a class="btn btn-brass" id="bookNums" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">Book gap analysis with these numbers <span class="arr">→</span></a>
+        </div>
+      </div>
+    </div>
+
+    <div class="assump rv">
+      <div><b>Reference yield · 3.53%</b><br>7-day net yield of the Schwab U.S. Treasury Money Fund, Ultra (institutional) class, SUTXX, as of 30 June 2026. The same-day liquidity tier, deliberately the most conservative point on the curve. Longer horizons reach about 4% but require 6 to 18 months of duration.</div>
+      <div><b>Bank-sweep baseline · 0.38%</b><br>FDIC national average savings rate, 15 June 2026 release.</div>
+      <div><b>Hilltop fee · 50 bps</b><br>Applied to recovered yield only, never to AUM. If no yield is recovered above your current baseline, no fee is owed. This describes how the fee is calculated; it is not a projection or guarantee of any yield outcome.</div>
+      <div><b>Compounding</b><br>Assumes a flat reference yield over the horizon and reinvested recovery. Real outcomes move with rates. See sources and disclosures below for citation detail.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= YIELD BY HORIZON ================= -->
+<section class="section paper" id="horizon">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">The economics</div>
+    <div class="grid-2">
+      <h2 class="h-display h2 rv">Yield by <em>horizon.</em></h2>
+      <p class="lede rv">Same capital, three horizons, as high as about 4% at the long end. Which tier you can reach is set by your capital-call calendar and your tolerance for duration, not by preference. Most sponsors sit across all three at once.</p>
+    </div>
+    <div class="horizons rv" id="hz">
+      <div>
+        <svg class="curve" viewBox="0 0 560 320" role="img" aria-label="Yield by horizon: 3.53% at same-day, 3.79% at 90 days, 4.05% at 18 months, against a 0.38% bank-sweep baseline">
+          <defs><linearGradient id="ag" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#C9A65B" stop-opacity=".28"/><stop offset="1" stop-color="#C9A65B" stop-opacity="0"/></linearGradient></defs>
+          <g class="grid"><line x1="60" y1="60" x2="540" y2="60"/><line x1="60" y1="120" x2="540" y2="120"/><line x1="60" y1="180" x2="540" y2="180"/><line x1="60" y1="240" x2="540" y2="240"/></g>
+          <line class="axis" x1="60" y1="20" x2="60" y2="270"/><line class="axis" x1="60" y1="270" x2="540" y2="270"/>
+          <text class="lbl" x="52" y="64" text-anchor="end">4%</text>
+          <text class="lbl" x="52" y="124" text-anchor="end">3%</text>
+          <text class="lbl" x="52" y="184" text-anchor="end">2%</text>
+          <text class="lbl" x="52" y="244" text-anchor="end">1%</text>
+          <text class="lbl" x="52" y="274" text-anchor="end">0%</text>
+          <path class="area" d="M100 88.2 C 200 84, 260 76, 320 72.6 C 400 68, 460 60, 500 57 L500 270 L100 270 Z"/>
+          <path class="path" d="M100 88.2 C 200 84, 260 76, 320 72.6 C 400 68, 460 60, 500 57"/>
+          <line class="base" x1="60" y1="247.2" x2="540" y2="247.2"/>
+          <text class="lbl" x="540" y="241" text-anchor="end">Bank sweep · 0.38%</text>
+          <circle class="pt" cx="100" cy="88.2" r="5"/><text class="pv" x="100" y="120" text-anchor="middle">3.53%</text>
+          <circle class="pt" cx="320" cy="72.6" r="5"/><text class="pv" x="320" y="104" text-anchor="middle">3.79%</text>
+          <circle class="pt" cx="500" cy="57" r="5"/><text class="pv" x="500" y="42" text-anchor="middle">4.05%</text>
+          <text class="lbl" x="100" y="292" text-anchor="middle">SAME DAY</text>
+          <text class="lbl" x="320" y="292" text-anchor="middle">90 DAYS</text>
+          <text class="lbl" x="500" y="292" text-anchor="middle">18 MONTHS</text>
+        </svg>
+      </div>
+      <div class="tiers num">
+        <div class="tier"><div><div class="t-n">Same-day liquidity</div><div class="t-w">0 to 7 days</div></div><div class="t-y">~3.53%</div><div class="t-d">Institutional Treasury money fund. Same-day access.</div></div>
+        <div class="tier"><div><div class="t-n">Short-term positioning</div><div class="t-w">1 to 90 days</div></div><div class="t-y">3.53 – 3.79%</div><div class="t-d">Treasury money funds. 4- and 13-week T-bills.</div></div>
+        <div class="tier"><div><div class="t-n">Extended duration</div><div class="t-w">6 to 18 months</div></div><div class="t-y">3.93 – 4.05%</div><div class="t-d">Laddered short-duration Treasuries.</div></div>
+      </div>
+    </div>
+    <p class="fine rv">Yields are annualized and indicative as of 15 July 2026. They are not guaranteed and move with prevailing rates. These are gross market yields, not client outcomes; Hilltop's 50 bps applies to recovered yield, so net sits roughly 50 bps below the figures shown. <b>The tiers are not interchangeable.</b> Reaching the top of the range means accepting 6 to 18 months of duration, so it is not same-day money, and selling early can realize a loss. The Federal Reserve's June 2026 projections show most participants expecting rates to hold or rise. Treasuries carry sovereign credit and are not FDIC-insured; money-fund yields float daily and a $1.00 NAV is not guaranteed. Nothing here is investment advice or a recommendation.</p>
+  </div>
+</section>
+
+<!-- ================= WHO WE SERVE ================= -->
+<section class="section" id="serve">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">Who we serve</div>
+    <div class="grid-2">
+      <h2 class="h-display h2 rv">The same idle-capital problem exists at <em>every scale.</em></h2>
+      <p class="lede rv">Four sponsor profiles. Each has a different operating posture, but the recovery math is identical. Different denominators, same arithmetic.</p>
+    </div>
+    <div class="profiles rv">
+      <a class="pf" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">
+        <div class="p-range">$5M – $25M · Debut funds and SPVs</div>
+        <h3>First-time sponsors</h3>
+        <p>Founders raising fund I or running the first few deals as a sponsor. The institutional treasury layer is something you read about in pitch decks with no internal capacity to build.</p>
+        <p class="sol">Hilltop sets up the same custodian architecture a $5B fund would use, sized for a check size that doesn't yet justify a CFO hire.</p>
+        <div class="p-meta">Setup in 4 weeks<br>No GP capital required to operate</div>
+        <span class="p-link">Book a gap analysis sized to this profile <span class="arr">→</span></span>
+      </a>
+      <a class="pf" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">
+        <div class="p-range">$25M – $150M · Funds I to III</div>
+        <h3>Emerging managers</h3>
+        <p>You have an LP base, deal flow, a fund administrator and a CFO split across operations, fund accounting and investor relations. Treasury is the line item nobody owns.</p>
+        <p class="sol">Hilltop owns it. We integrate with your fund admin, plug into the existing LP reporting cadence, and take weekly treasury work off a CFO whose time is already spoken for.</p>
+        <div class="p-meta">Median LP-account opening · 9 days<br>Zero operational lift on your team</div>
+        <span class="p-link">Book a gap analysis sized to this profile <span class="arr">→</span></span>
+      </a>
+      <a class="pf" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">
+        <div class="p-range">$150M – $1B · Multiple active funds</div>
+        <h3>Mid-market PE</h3>
+        <p>You have a CFO, an internal accounting team, maybe an internal treasurer. What you don't have is a single platform that holds capital across funds, vehicles and LP structures.</p>
+        <p class="sol">Hilltop is the consolidation layer. Unified yield, reporting and positioning across the platform, without disrupting your fund-admin relationship.</p>
+        <div class="p-meta">Material annual recovery<br>Representative mid-market platform · multi-year engagement</div>
+        <span class="p-link">Book a gap analysis sized to this profile <span class="arr">→</span></span>
+      </a>
+      <a class="pf" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">
+        <div class="p-range">$10M – $500M+ · Syndications, JVs, programmatic vehicles</div>
+        <h3>Real estate sponsors</h3>
+        <p>Idle capital sits everywhere in real estate: between deal close and capital call, between exit and 1031 redeployment, in operating reserves at the property level.</p>
+        <p class="sol">Hilltop maps your entire capital lifecycle and positions every pocket to the appropriate yield band, without compromising the liquidity you need for closings.</p>
+        <div class="p-meta">Active in WI · IL · TX · FL<br>Programmatic and one-off vehicle support</div>
+        <span class="p-link">Book a gap analysis sized to this profile <span class="arr">→</span></span>
+      </a>
+    </div>
+  </div>
+</section>
+
+<!-- ================= ABOUT ================= -->
+<section class="section paper" id="about">
+  <div class="ledger-rule" aria-hidden="true"></div>
+  <div class="wrap">
+    <div class="folio rv">About</div>
+    <h2 class="h-display h2 rv" style="max-width:16ch">Built by an operator who saw the gap <em>firsthand.</em></h2>
+    <div class="about-grid">
+      <div class="rv">
+        <p class="first">Dan Fink founded Hilltop Management Group after years inside the mid-market sponsor stack, watching capital sit idle in operating-bank sweep accounts while equivalent balances at a megafund earned several additional points of annualized yield with no operational tradeoff.</p>
+        <p>The fix is not novel. Apollo, KKR and Blackstone built treasury infrastructure decades ago. The reason it hasn't reached mid-market sponsors is access: Schwab Institutional custody, an SEC-registered RIA fiduciary structure and the operational layer that ties them together were never packaged for funds below megamanager scale. Hilltop packages them.</p>
+        <p>Hilltop operates from Milwaukee. Capital is custodied at Charles Schwab Institutional in your LPs' own names. Discretionary advisory authority sits with our SEC-registered RIA partner, a full fiduciary, not a referral arrangement. Dan holds every client relationship directly, from first contact through live yield.</p>
+      </div>
+      <div class="plaque rv">
+        <div class="pl-k">The fiduciary structure</div>
+        <h3>Two firms. Two roles. One platform.</h3>
+        <dl>
+          <dt>Hilltop</dt><dd>The operational treasury layer: platform, LP onboarding, reporting cadence, day-to-day capital positioning. Not itself a registered investment adviser.</dd>
+          <dt>RIA partner</dt><dd>Holds discretionary advisory authority over LP capital and full fiduciary responsibility for investment decisions on the platform. The same standard applied to every RIA-managed account at Schwab Institutional.</dd>
+          <dt>Custody</dt><dd>Charles Schwab Institutional, in each LP's own name or elected entity. Hilltop never holds custody. The RIA never holds custody.</dd>
+        </dl>
+      </div>
+    </div>
+    <div class="principle rv">
+      <div class="grid-2">
+        <h3 class="h-display h3">If you're evaluating Hilltop, you're <em>talking to Dan.</em></h3>
+        <p>There is no junior-team handoff. There is no analyst between you and the work. The first call is with Dan, the proposal is from Dan, the integration is run by Dan, and the quarterly review is from Dan. The firm is intentionally one operator deep. That is the product, not a constraint.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= CTA ================= -->
+<section class="section cta" id="contact">
+  <canvas id="flow2" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div class="cta-grid">
+      <div>
+        <div class="folio rv">Twenty minutes</div>
+        <h2 class="h-display h2 rv">Twenty minutes to know whether Hilltop <em>fits your platform.</em></h2>
+        <p class="lede rv" style="margin-top:24px">A no-pitch gap analysis. We model your specific AUM, idle share and yield assumptions, and tell you in writing whether the recovery is worth your time.</p>
+        <div class="btn-row rv" style="margin-top:34px">
+          <a class="btn btn-brass" href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">Open Calendly <span class="arr">→</span></a>
+          <a class="btn btn-ghost" href="mailto:dan@hilltopmanagementgroup.com">Prefer email?</a>
+        </div>
+      </div>
+      <div class="rv">
+        <div class="expect">
+          <div><span>→</span><div><b>Review of your fund's idle-capital profile</b>Fund AUM and current treasury setup mapped against the institutional benchmark on the call.</div></div>
+          <div><span>→</span><div><b>A sourced model of recoverable yield</b>Conservative annualized math, written up and shared whether or not we proceed.</div></div>
+          <div><span>→</span><div><b>Thirty minutes, no commitment</b>If Hilltop is not the right fit, you'll know by the end of the call.</div></div>
+        </div>
+        <div class="contact-alt">Optional preparation: fund AUM, current treasury setup, LP count. If those aren't at hand, we'll work through them on the call. <a href="https://www.linkedin.com/" target="_blank" rel="noopener">LinkedIn</a></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+</main>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <a class="brand" href="#top"><span class="mark">H</span>Hilltop<span>Management Group</span></a>
+        <p style="margin-top:18px;font-size:14.5px;color:var(--muted);max-width:34ch">Treasury management for private capital sponsors. Milwaukee, WI.</p>
+      </div>
+      <div><div class="foot-k">Explore</div><div class="foot-links"><a href="#problem">The problem</a><a href="#how">How it works</a><a href="#calculator">Calculator</a><a href="#serve">Who we serve</a></div></div>
+      <div><div class="foot-k">About</div><div class="foot-links"><a href="#about">Dan Fink</a><a href="#about">RIA partner</a><a href="#sources">Sources &amp; disclosures</a></div></div>
+      <div><div class="foot-k">Get in touch</div><div class="foot-links"><a href="https://calendly.com/dan-hilltopmanagementgroup/30min" target="_blank" rel="noopener">Book gap analysis →</a><a href="mailto:dan@hilltopmanagementgroup.com">dan@hilltopmanagementgroup.com</a><a href="#contact">Contact</a></div></div>
+    </div>
+
+    <div class="sources" id="sources">
+      <div class="src"><b>[1] Global PE dry powder · $2.515T</b>Preqin Global Private Capital Report 2026, dry-powder aggregate as of YE 2025. Preqin Pro database. <a href="https://www.preqin.com/insights/global-reports" target="_blank" rel="noopener">preqin.com</a></div>
+      <div class="src"><b>[2] Bank-sweep yield benchmark · 0.38%</b>FDIC National Rates and Rate Caps, national average savings rate, 15 June 2026 release. Single published figure, not a blend. Same release: interest checking 0.07%, money market 0.61%. <a href="https://www.fdic.gov/resources/bankers/national-rates/" target="_blank" rel="noopener">fdic.gov</a></div>
+      <div class="src"><b>[3] Institutional Treasury reference yield · 3.53%</b>7-day net yield of the Schwab U.S. Treasury Money Fund, Ultra class (SUTXX), 30 June 2026, per the fund's SEC Form N-MFP3 filed 8 July 2026. Cross-check: Vanguard VUSXX 7-day SEC yield 3.65% as of 15 July 2026. Horizon bands from the U.S. Treasury daily par yield curve, 15 July 2026. <a href="https://www.sec.gov/Archives/edgar/data/857156/000141036826069230/primary_doc.xml" target="_blank" rel="noopener">sec.gov</a></div>
+      <div class="src"><b>[4] Apollo · KKR · Blackstone treasury infrastructure</b>Public 10-K disclosures, FY 2024 to 2025, "treasury operations" segments and earnings transcripts.</div>
+      <div class="src"><b>[5] Blackstone dry powder · ~$200B</b>Stephen Schwarzman, Chairman and CEO, Blackstone, closing remarks on the Q4 2025 earnings call, 29 January 2026: "nearly $200 billion of dry powder to take advantage of opportunities." <a href="https://www.fool.com/earnings/call-transcripts/2026/01/29/blackstone-bx-q4-2025-earnings-call-transcript/" target="_blank" rel="noopener">Transcript</a></div>
+      <div class="src"><b>Every number, sourced.</b>The math on this site is conservative and the sources are public. If you find a number you can't verify, email Dan and we'll fix it.</div>
+    </div>
+
+    <div class="legal">
+      <p>Hilltop Management Group is the operational platform. HMG is not a registered investment adviser. Discretionary advisory authority over LP capital sits with our SEC-registered Investment Adviser partner, who holds full fiduciary responsibility for investment decisions made on the platform. Client capital is held at Charles Schwab Institutional, a member SIPC. Past performance does not guarantee future results. Yield ranges shown are representative as of the date noted and will move with prevailing rates.</p>
+      <p>This site is informational and does not constitute an offer to sell or solicitation of an offer to buy any security. Form ADV and other regulatory filings for the RIA partner are available on the SEC's Investment Adviser Public Disclosure (IAPD) website.</p>
+      <p>© 2026 Hilltop Management Group. Treasury management services provided in partnership with an SEC-registered investment adviser. Charles Schwab Institutional custodian.</p>
+    </div>
+  </div>
+</footer>
+
+<script>
+(function(){
+  var reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  var fine = window.matchMedia('(hover:hover) and (pointer:fine)').matches;
+
+  /* ---------- hero word reveal ---------- */
+  var hero = document.getElementById('hero');
+  if (reduce) { hero.classList.remove('pre'); }
+  else {
+    var words = hero.querySelectorAll('h1 .w > span');
+    words.forEach(function(w,i){ w.style.transitionDelay = (120 + i*90) + 'ms'; });
+    requestAnimationFrame(function(){ requestAnimationFrame(function(){ hero.classList.remove('pre'); }); });
+  }
+
+  /* ---------- reveal on scroll (visible at rest; only pre-hide what's below the fold) ---------- */
+  var rvs = document.querySelectorAll('.rv');
+  if (!reduce && 'IntersectionObserver' in window) {
+    var vh = window.innerHeight;
+    rvs.forEach(function(el){
+      var r = el.getBoundingClientRect();
+      if (r.top > vh * 0.92) el.classList.add('pre');
+    });
+    var io = new IntersectionObserver(function(entries){
+      entries.forEach(function(e){
+        if (e.isIntersecting) { e.target.classList.remove('pre'); e.target.classList.add('in'); io.unobserve(e.target); }
+      });
+    }, {rootMargin:'0px 0px -8% 0px', threshold:0.05});
+    rvs.forEach(function(el){ io.observe(el); });
+  } else {
+    rvs.forEach(function(el){ el.classList.add('in'); });
+  }
+
+  /* ---------- counters ---------- */
+  function fmt(v, dec){ return v.toLocaleString('en-US',{minimumFractionDigits:dec, maximumFractionDigits:dec}); }
+  var counters = document.querySelectorAll('[data-count]');
+  function runCounter(el){
+    var target = parseFloat(el.dataset.count), dec = parseInt(el.dataset.dec||'0',10);
+    var pre = el.dataset.prefix||'', suf = el.dataset.suffix||'';
+    if (reduce) { el.textContent = pre + fmt(target,dec) + suf; return; }
+    var t0 = performance.now(), dur = 1600;
+    (function step(t){
+      var p = Math.min(1,(t-t0)/dur); p = 1 - Math.pow(1-p, 4);
+      el.textContent = pre + fmt(target*p, dec) + suf;
+      if (p < 1) requestAnimationFrame(step);
+    })(t0);
+  }
+  if ('IntersectionObserver' in window) {
+    var cio = new IntersectionObserver(function(es){ es.forEach(function(e){ if(e.isIntersecting){ runCounter(e.target); cio.unobserve(e.target);} }); }, {threshold:0.4});
+    counters.forEach(function(c){ cio.observe(c); });
+  }
+
+  /* ---------- cursor ---------- */
+  var cur = document.querySelector('.cur'), ring = document.querySelector('.cur-ring');
+  if (fine && !reduce) {
+    var mx = innerWidth/2, my = innerHeight/2, rx = mx, ry = my;
+    addEventListener('mousemove', function(e){ mx = e.clientX; my = e.clientY; cur.style.transform = 'translate('+mx+'px,'+my+'px)'; });
+    (function loop(){ rx += (mx-rx)*.18; ry += (my-ry)*.18; ring.style.transform='translate('+rx+'px,'+ry+'px) translate(-50%,-50%)'; requestAnimationFrame(loop); })();
+    document.querySelectorAll('a,button,input,.pf').forEach(function(el){
+      el.addEventListener('mouseenter', function(){ cur.classList.add('is-link'); });
+      el.addEventListener('mouseleave', function(){ cur.classList.remove('is-link'); });
+    });
+  } else { cur.style.display='none'; ring.style.display='none'; }
+
+  /* ---------- magnetic buttons ---------- */
+  if (fine && !reduce) {
+    document.querySelectorAll('.btn').forEach(function(b){
+      b.addEventListener('mousemove', function(e){
+        var r = b.getBoundingClientRect();
+        var dx = (e.clientX - (r.left + r.width/2)) / r.width, dy = (e.clientY - (r.top + r.height/2)) / r.height;
+        b.style.transform = 'translate('+(dx*8)+'px,'+(dy*6)+'px)';
+      });
+      b.addEventListener('mouseleave', function(){ b.style.transform=''; });
+    });
+    document.querySelectorAll('.pf').forEach(function(p){
+      p.addEventListener('mousemove', function(e){
+        var r = p.getBoundingClientRect();
+        p.style.setProperty('--mx', ((e.clientX-r.left)/r.width*100)+'%');
+        p.style.setProperty('--my', ((e.clientY-r.top)/r.height*100)+'%');
+      });
+    });
+  }
+
+  /* ---------- capital flow canvas ----------
+     Steel particles drift in a sweep pool on the left; a field carries them
+     rightward along brass ledger lines where they accelerate and turn brass:
+     idle capital becoming working capital. */
+  function flowField(canvas, opts){
+    var ctx = canvas.getContext('2d'), dpr = Math.min(2, devicePixelRatio||1);
+    var W=0,H=0,parts=[],lines=[],t=0,running=false,mouse={x:-9999,y:-9999};
+    var N = opts.n || 420;
+    function resize(){
+      var r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
+      canvas.width = W*dpr; canvas.height = H*dpr; ctx.setTransform(dpr,0,0,dpr,0,0);
+      lines = []; var k = opts.lines || 7;
+      for (var i=0;i<k;i++){ lines.push({y0: H*(0.18 + 0.64*i/(k-1)), amp: 18+Math.random()*40, ph: Math.random()*6.28, f: 0.0035+Math.random()*0.002}); }
+      parts = []; for (var j=0;j<N;j++) parts.push(spawn(true));
+    }
+    function spawn(anywhere){
+      var li = Math.floor(Math.random()*lines.length);
+      return { x: anywhere ? Math.random()*W : -20 - Math.random()*80, y: Math.random()*H, li: li, v: 0.25+Math.random()*0.5, s: 0.6+Math.random()*1.3, a: 0.3+Math.random()*0.7 };
+    }
+    function lineY(l,x){ return l.y0 + Math.sin(x*l.f + l.ph + t*0.004)*l.amp; }
+    function draw(){
+      if(!running) return;
+      t++;
+      ctx.clearRect(0,0,W,H);
+      // ledger lines
+      for (var i=0;i<lines.length;i++){
+        var l = lines[i]; ctx.beginPath();
+        for (var x=0;x<=W;x+=14){ var y=lineY(l,x); if(x===0)ctx.moveTo(x,y); else ctx.lineTo(x,y); }
+        var g = ctx.createLinearGradient(0,0,W,0);
+        g.addColorStop(0,'rgba(111,132,163,0.05)'); g.addColorStop(0.45,'rgba(201,166,91,0.06)'); g.addColorStop(1,'rgba(201,166,91,0.22)');
+        ctx.strokeStyle = g; ctx.lineWidth = 1; ctx.stroke();
+      }
+      // particles
+      for (var p=0;p<parts.length;p++){
+        var q = parts[p], l = lines[q.li];
+        var prog = Math.max(0, Math.min(1, q.x / W));           // 0 idle → 1 working
+        var ty = lineY(l, q.x);
+        var pull = 0.004 + prog*0.06;                            // slack in the pool, tight on the rails
+        q.y += (ty - q.y)*pull + Math.sin(t*0.02 + p)*0.15*(1-prog);
+        var speed = q.v*(0.35 + prog*prog*3.2);
+        var dx = q.x-mouse.x, dy=q.y-mouse.y, d2=dx*dx+dy*dy;
+        if (d2 < 14400){ var d=Math.sqrt(d2)||1; q.x += dx/d*2.2; q.y += dy/d*2.2; }
+        q.x += speed;
+        if (q.x > W+30) parts[p] = spawn(false);
+        var r = 111 + (201-111)*prog, gg = 132 + (166-132)*prog, b = 163 + (91-163)*prog;
+        ctx.fillStyle = 'rgba('+(r|0)+','+(gg|0)+','+(b|0)+','+(q.a*(0.35+prog*0.65))+')';
+        ctx.beginPath(); ctx.arc(q.x,q.y,q.s*(0.7+prog*0.6),0,6.283); ctx.fill();
+        if (prog > 0.55){ ctx.strokeStyle='rgba(201,166,91,'+(0.12*prog)+')'; ctx.lineWidth=q.s*0.8; ctx.beginPath(); ctx.moveTo(q.x,q.y); ctx.lineTo(q.x-speed*6,q.y); ctx.stroke(); }
+      }
+      requestAnimationFrame(draw);
+    }
+    function start(){ if(!running){ running=true; requestAnimationFrame(draw);} }
+    function stop(){ running=false; }
+    resize(); addEventListener('resize', resize);
+    canvas.parentElement.addEventListener('mousemove', function(e){ var r=canvas.getBoundingClientRect(); mouse.x=e.clientX-r.left; mouse.y=e.clientY-r.top; });
+    canvas.parentElement.addEventListener('mouseleave', function(){ mouse.x=-9999; mouse.y=-9999; });
+    if (reduce){ running=true; t=200; draw(); running=false; return; }
+    var vio = new IntersectionObserver(function(es){ es.forEach(function(e){ e.isIntersecting?start():stop(); }); }, {threshold:0.02});
+    vio.observe(canvas);
+  }
+  flowField(document.getElementById('flow'), {n:460, lines:8});
+  flowField(document.getElementById('flow2'), {n:220, lines:5});
+
+  /* ---------- calculator ---------- */
+  var REF = 3.53, FEE = 0.50;
+  var aum = document.getElementById('aum'), idle = document.getElementById('idle'), cur = document.getElementById('cur');
+  var aumOut = document.getElementById('aumOut'), idleOut = document.getElementById('idleOut'), curOut = document.getElementById('curOut');
+  var grossEl = document.getElementById('gross'), netEl = document.getElementById('net'), compEl = document.getElementById('comp'), hzLabel = document.getElementById('hzLabel');
+  var horizon = 1;
+  var shown = {gross:0, net:0, comp:0};
+  function money(v){ return v >= 1e6 ? '$' + (v/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2}) + 'M' : '$' + Math.round(v).toLocaleString('en-US'); }
+  function tween(el, key, to){
+    var from = shown[key]; shown[key] = to;
+    if (reduce){ el.textContent = money(to); return; }
+    var t0 = performance.now(), dur = 520;
+    (function step(t){ var p=Math.min(1,(t-t0)/dur); p=1-Math.pow(1-p,3); el.textContent = money(from+(to-from)*p); if(p<1) requestAnimationFrame(step); })(t0);
+  }
+  function paint(r){ var p = (r.value-r.min)/(r.max-r.min)*100; r.style.setProperty('--p', p+'%'); }
+  function calc(){
+    var A = +aum.value*1e6, I = +idle.value/100, C = +cur.value/100;
+    var idleBal = A*I;
+    var gross = Math.max(0, idleBal*(REF/100 - C));
+    var netRate = Math.max(0, REF/100 - FEE/100 - C);
+    var net = idleBal*netRate;
+    var comp = idleBal*(Math.pow(1+REF/100-FEE/100, horizon) - Math.pow(1+C, horizon));
+    if (netRate <= 0) comp = 0;
+    aumOut.textContent = +aum.value >= 1000 ? '$1B' : '$'+aum.value+'M';
+    idleOut.textContent = idle.value+'%';
+    curOut.textContent = (+cur.value).toFixed(2)+'%';
+    hzLabel.textContent = horizon+'-year';
+    tween(grossEl,'gross',gross); tween(netEl,'net',net); tween(compEl,'comp',comp);
+    [aum,idle,cur].forEach(paint);
+    var q = 'aum='+aum.value+'&idle='+idle.value+'&cur='+cur.value+'&h='+horizon;
+    history.replaceState(null,'', location.pathname + '?' + q + '#calculator');
+    document.getElementById('bookNums').href = 'https://calendly.com/dan-hilltopmanagementgroup/30min?a1=' + encodeURIComponent('AUM $'+aum.value+'M · idle '+idle.value+'% · current '+cur.value+'% · est. gross recovery '+money(gross)+'/yr');
+  }
+  var qs = new URLSearchParams(location.search);
+  if (qs.get('aum')) aum.value = qs.get('aum'); if (qs.get('idle')) idle.value = qs.get('idle'); if (qs.get('cur')) cur.value = qs.get('cur'); if (qs.get('h')) horizon = +qs.get('h')||1;
+  document.querySelectorAll('.seg button').forEach(function(b){
+    b.setAttribute('aria-pressed', String(+b.dataset.h === horizon));
+    b.addEventListener('click', function(){ horizon = +b.dataset.h; document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed', String(x===b)); }); calc(); });
+  });
+  [aum,idle,cur].forEach(function(r){ r.addEventListener('input', calc); });
+  calc();
+  document.getElementById('copy').addEventListener('click', function(){
+    var url = location.href; var ok = document.getElementById('copied');
+    function done(){ ok.classList.add('show'); setTimeout(function(){ ok.classList.remove('show'); }, 2200); }
+    if (navigator.clipboard) navigator.clipboard.writeText(url).then(done, done); else done();
+  });
+
+  /* ---------- nav shrink ---------- */
+  var nav = document.querySelector('.nav');
+  addEventListener('scroll', function(){ nav.style.borderBottomColor = scrollY > 40 ? 'rgba(201,166,91,.32)' : 'rgba(201,166,91,.14)'; }, {passive:true});
+})();
+</script>
