@@ -84,3 +84,16 @@ Two passes over Dribbble on 2 September 2026. Dribbble's pages are bot-gated, so
 | Hairline frame, ghosted wordmark, preloader | Two fixed hairlines at the viewport edges, a 300px "HILLTOP" fading out of the footer, and a 0 to 100 preloader counter. |
 
 Skipped deliberately: reflective cubes, shader-distorted headlines, audio-reactive scenes, crypto purples. Spectacular on Dribbble, corrosive to trust in treasury.
+
+## Round three: pushing the limit
+
+Copper is the anchor. Two siblings share its DNA (a rendered hero object, glass data chips, a giant number, a pinned or sticky sequence, a live feed, a ghosted wordmark) in completely different worlds.
+
+| | v5 Copper II | v6 Mercury | v7 Champagne |
+|---|---|---|---|
+| World | Black stage, one copper light | Cool monochrome, one acid lime | Warm daylight, a sun |
+| Hero object | The LP card, now persistent in a fixed WebGL layer. Scroll moves it, turns it to face you for custody, flips it to a ledger for the three windows, lifts it away. | A liquid-chrome sphere driven by a GPU simplex-noise shader with a chrome matcap and lime fresnel rim. Chapters change its state: liquid, turbulent, solid, working. | Five frosted glass tiles with real refraction (transmission material) floating over a live-painted warm aurora and a sun. |
+| Type | Manrope 200 to 700, Instrument Serif italic | Archivo width axis 62 to 125, kinetic: stretches on load, breathes with scroll velocity. Azeret Mono. | Fraunces 300 with optical size and SOFT axis, italic accents. Hanken Grotesk. |
+| Layout | Full-bleed scenes over the fixed object, then a solid ground | Split-screen: sticky sphere left, chapters right, then austere table and horizontal snap cards | Sticky glass card whose gauge fills as the reader moves through the windows |
+| Signature motion | Cursor-following copper light, character reveal, outlined marquee, vault preloader | Difference-blend cursor, chrome gradient text, fixed market tape | Blur-to-sharp reveals, sun glow under the CTA, tilt cards |
+| Dribbble sources | Naimur's card on liquid silk, CargoKite's scroll-directed object, Moneta's preloader | Mevvy's liquid sphere, Northlight's kinetic type, Palantir-style austerity, Bloomberg tape | Vanguard's receding glass tiles, Aman.ah's light diffusion, Arta's pastel warmth |
