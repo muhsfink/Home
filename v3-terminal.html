@@ -771,7 +771,7 @@ footer{border-top:1px solid var(--hair);padding:clamp(40px,5vw,64px) 0 32px;back
   function money(v){ return v>=1e6 ? '$'+(v/1e6).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2})+'M' : '$'+Math.round(v).toLocaleString('en-US'); }
   function tween(id,key,to){ var el=document.getElementById(id), from=shown[key]; shown[key]=to; if(reduce){ el.textContent=money(to); return; } var s=performance.now(); (function step(t){ var p=Math.min(1,(t-s)/480); p=1-Math.pow(1-p,3); el.textContent=money(from+(to-from)*p); if(p<1) requestAnimationFrame(step); })(s); }
   function paint(r){ r.style.setProperty('--p', ((r.value-r.min)/(r.max-r.min)*100)+'%'); }
-  function calc(){
+  function calc(init){
     var A=+aum.value*1e6, I=+idle.value/100, C=+cur.value/100, bal=A*I;
     var gross=Math.max(0,bal*(REF/100-C)), nr=Math.max(0,REF/100-FEE/100-C), net=bal*nr;
     var comp = nr>0 ? bal*(Math.pow(1+REF/100-FEE/100,horizon)-Math.pow(1+C,horizon)) : 0;
@@ -784,14 +784,14 @@ footer{border-top:1px solid var(--hair);padding:clamp(40px,5vw,64px) 0 32px;back
     document.getElementById('gaugeT').textContent = Math.round(share*100)+'%';
     tween('gross','gross',gross); tween('net','net',net); tween('comp','comp',comp);
     [aum,idle,cur].forEach(paint);
-    history.replaceState(null,'',location.pathname+'?aum='+aum.value+'&idle='+idle.value+'&cur='+cur.value+'&h='+horizon+'#calculator');
+    if(!init) history.replaceState(null,'',location.pathname+'?aum='+aum.value+'&idle='+idle.value+'&cur='+cur.value+'&h='+horizon+'#calculator');
     document.getElementById('bookNums').href='https://calendly.com/dan-hilltopmanagementgroup/30min?a1='+encodeURIComponent('AUM $'+aum.value+'M · idle '+idle.value+'% · current '+cur.value+'% · est. gross recovery '+money(gross)+'/yr');
   }
   var qs=new URLSearchParams(location.search);
   if(qs.get('aum')) aum.value=qs.get('aum'); if(qs.get('idle')) idle.value=qs.get('idle'); if(qs.get('cur')) cur.value=qs.get('cur'); if(qs.get('h')) horizon=+qs.get('h')||1;
-  document.querySelectorAll('.seg button').forEach(function(b){ b.setAttribute('aria-pressed',String(+b.dataset.h===horizon)); b.addEventListener('click',function(){ horizon=+b.dataset.h; document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); calc(); }); });
-  [aum,idle,cur].forEach(function(r){ r.addEventListener('input',calc); });
-  calc();
+  document.querySelectorAll('.seg button').forEach(function(b){ b.setAttribute('aria-pressed',String(+b.dataset.h===horizon)); b.addEventListener('click',function(){ horizon=+b.dataset.h; document.querySelectorAll('.seg button').forEach(function(x){ x.setAttribute('aria-pressed',String(x===b)); }); calc(false); }); });
+  [aum,idle,cur].forEach(function(r){ r.addEventListener('input',function(){ calc(false); }); });
+  calc(true);
   document.getElementById('copy').addEventListener('click',function(){ var ok=document.getElementById('copied'); function d(){ ok.classList.add('show'); setTimeout(function(){ ok.classList.remove('show'); },2200); } if(navigator.clipboard) navigator.clipboard.writeText(location.href).then(d,d); else d(); });
 })();
 </script>
