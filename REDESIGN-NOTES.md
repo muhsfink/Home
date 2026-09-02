@@ -1,6 +1,6 @@
 # Hilltop Vault — beta redesign notes
 
-A concept build for hilltopmanagementgroup.com. Everything lives in one file, `index.html`, with no build step. Open it in a browser or drop it on any static host.
+A concept build for hilltopmanagementgroup.com. Everything lives in one file, `v1-vault.html`, with no build step. Open it in a browser or drop it on any static host.
 
 ## What the current site is
 
